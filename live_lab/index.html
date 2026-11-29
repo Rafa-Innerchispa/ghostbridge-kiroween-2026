@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostBridge // Live Lab · Private Hardware Telemetry & Cryptographic Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #06080d;
+      --bg-card: rgba(13, 18, 27, 0.85);
+      --bg-card-hover: rgba(18, 25, 38, 0.95);
+      --border-subtle: rgba(0, 229, 255, 0.12);
+      --border-focus: rgba(0, 229, 255, 0.35);
+      --cyan: #00e5ff;
+      --cyan-glow: rgba(0, 229, 255, 0.25);
+      --emerald: #00e676;
+      --emerald-glow: rgba(0, 230, 118, 0.25);
+      --amber: #ffb300;
+      --amber-glow: rgba(255, 179, 0, 0.25);
+      --blue: #2979ff;
+      --blue-glow: rgba(41, 121, 255, 0.25);
+      --violet: #b388ff;
+      --violet-glow: rgba(179, 136, 255, 0.25);
+      --rose: #ff1744;
+      --text-main: #f0f4f8;
+      --text-muted: #8292a2;
+      --text-dim: #4d5c6d;
+      --font-sans: 'Space Grotesk', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(41, 121, 255, 0.04) 0%, transparent 45%),
+        linear-gradient(180deg, #06080d 0%, #090d14 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Grid layout */
+    .app-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(41, 121, 255, 0.1));
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 2;
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-text h1 span.pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
+    }
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(41, 121, 255, 0.15));
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: rgba(0, 229, 255, 0.25);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .metric-card:hover {
+      border-color: var(--border-focus);
+    }
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .metric-title {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .metric-sub {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    /* Source Badges */
+    .badge-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-live {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.15);
+    }
+    .badge-recorded {
+      background: rgba(41, 121, 255, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(41, 121, 255, 0.35);
+      box-shadow: 0 0 8px rgba(41, 121, 255, 0.15);
+    }
+    .badge-stale {
+      background: rgba(255, 179, 0, 0.12);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.35);
+    }
+    .badge-synthetic {
+      background: rgba(179, 136, 255, 0.12);
+      color: var(--violet);
+      border: 1px solid rgba(179, 136, 255, 0.35);
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.04);
+    }
+
+    /* Content Panes */
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Sensor Grid */
+    .sensor-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .sensor-item {
+      background: rgba(18, 25, 38, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .sensor-item:hover {
+      border-color: var(--border-focus);
+      background: rgba(18, 25, 38, 0.9);
+    }
+    .sensor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sensor-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+    .sensor-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .sensor-state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+    .state-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .state-closed, .state-off {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+    .state-open, .state-on {
+      background: rgba(255, 179, 0, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.4);
+    }
+    .sensor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Tables */
+    .data-table-wrapper {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    table.data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    table.data-table tr:hover td {
+      background: rgba(0, 229, 255, 0.02);
+    }
+    .hash-cell {
+      color: var(--cyan);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .hash-cell:hover {
+      text-decoration: underline;
+    }
+
+    /* Provenance Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .matrix-card {
+      background: rgba(18, 25, 38, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .matrix-card.card-live { border-top: 3px solid var(--emerald); }
+    .matrix-card.card-recorded { border-top: 3px solid var(--blue); }
+    .matrix-card.card-synthetic { border-top: 3px solid var(--violet); }
+    .matrix-card h3 {
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .matrix-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .matrix-card ul {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .matrix-card ul li::before {
+      content: "▹ ";
+      color: var(--cyan);
+    }
+
+    /* Inspector Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(4, 6, 10, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-window {
+      background: var(--bg-card);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 32px var(--cyan-glow);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    pre.code-block {
+      background: #040609;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px;
+      border-radius: 6px;
+      color: #a4e4de;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .brand-text h1 { font-size: 1rem; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .sensor-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>GhostBridge Live Lab <span class="pill">PRIVATE CONSOLE</span></h1>
+          <p>Real Home Assistant Hardware Telemetry · InnerOS on AMD 1.5</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="meta-tag">
+          <span class="pulse-dot"></span>
+          <span id="node-badge">NODE: ralfiia-amd (private-lan)</span>
+        </div>
+        <div class="meta-tag">
+          <span>PORT: 8770 (127.0.0.1)</span>
+        </div>
+        <button id="refresh-btn" class="btn-action">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          <span id="refresh-label">Sync Now</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Metrics Row -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Cryptographic Invariant</span>
+          <span class="badge-source badge-recorded">RECORDED</span>
+        </div>
+        <div class="metric-value" id="val-ledger-blocks">120 <span style="font-size:0.85rem; color:var(--emerald);">BLOCKS</span></div>
+        <div class="metric-sub" id="val-ledger-head">HEAD: 88a54881...fac</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Home Assistant Link</span>
+          <span class="badge-source badge-live" id="badge-ha-link">LIVE</span>
+        </div>
+        <div class="metric-value" id="val-ha-status" style="color:var(--emerald);">CONNECTED</div>
+        <div class="metric-sub">READ-ONLY LAN · [REDACTED_LAN]</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Hardware Sensor Grid</span>
+          <span class="badge-source badge-live">LIVE</span>
+        </div>
+        <div class="metric-value" id="val-sensor-count">10 <span style="font-size:0.85rem; color:var(--cyan);">ZONES</span></div>
+        <div class="metric-sub">PIR MOTION & CONTACT DOORS</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Derived Incidents</span>
+          <span class="badge-source badge-recorded">RECORDED</span>
+        </div>
+        <div class="metric-value" id="val-incident-count" style="color:var(--amber);">2 <span style="font-size:0.85rem; color:var(--text-muted);">CASES</span></div>
+        <div class="metric-sub">OPEN OUTSIDE SCHEDULE RULES</div>
+      </div>
+    </div>
+
+    <!-- Tabs Nav -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-sensors">
+        <span class="badge-source badge-live" style="font-size:0.6rem;">LIVE</span>
+        Hardware Sensors (10)
+      </button>
+      <button class="tab-btn" data-tab="tab-incidents">
+        <span class="badge-source badge-recorded" style="font-size:0.6rem;">RECORDED</span>
+        Derived Incidents (2)
+      </button>
+      <button class="tab-btn" data-tab="tab-events">
+        <span class="badge-source badge-recorded" style="font-size:0.6rem;">RECORDED</span>
+        Cryptographic Ledger (120)
+      </button>
+      <button class="tab-btn" data-tab="tab-matrix">
+        <span class="badge-source badge-synthetic" style="font-size:0.6rem;">PROVENANCE</span>
+        Source Architecture Matrix
+      </button>
+    </div>
+
+    <!-- TAB 1: Sensors -->
+    <div id="tab-sensors" class="tab-pane active">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Genuine Home Assistant Zone Snapshot</span>
+            <span class="badge-source badge-live">SOURCE: LIVE</span>
+          </div>
+          <span id="live-reading-time" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim);">Reading: Synced</span>
+        </div>
+        <div id="sensors-grid" class="sensor-cards">
+          <div style="color:var(--text-muted); font-family:var(--font-mono); padding:20px;">Connecting to private API...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Incidents -->
+    <div id="tab-incidents" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Cryptographic Incidents Derived from Immutable Ledger</span>
+            <span class="badge-source badge-recorded">SOURCE: RECORDED</span>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Rules: schedule, dwell, contact</span>
+        </div>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Rule</th>
+                <th>Zone / Entity</th>
+                <th>Severity</th>
+                <th>Detected At (UTC)</th>
+                <th>Proof Action</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-tbody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-dim);">Loading incidents...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Events -->
+    <div id="tab-events" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Cryptographic SQLite Ledger Blocks</span>
+            <span class="badge-source badge-recorded">SOURCE: RECORDED</span>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Immutable SHA-256 Chain</span>
+        </div>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Seq #</th>
+                <th>Event ID</th>
+                <th>Block Hash</th>
+                <th>Previous Hash</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-dim);">Loading ledger rows...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Provenance Matrix -->
+    <div id="tab-matrix" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>GhostBridge Multi-Tier Provenance Matrix</span>
+            <span class="badge-source badge-synthetic">AUDIT ARCHITECTURE</span>
+          </div>
+        </div>
+        <div class="matrix-grid">
+          <div class="matrix-card card-live">
+            <h3><span class="badge-source badge-live">LIVE</span> Hardware Sensor Bridge</h3>
+            <p>Direct read-only HTTP connection to real local Home Assistant instance on Intel 1.4 (`[REDACTED_LAN]:8123`).</p>
+            <ul>
+              <li>Reads real states of 10 door and PIR motion zones</li>
+              <li>Read-only enforcement: allowed_lights: [], alert_light: null</li>
+              <li>HA credentials sealed in ha.env; never leaked in health endpoints</li>
+              <li>Fresh timestamps measured dynamically per poll cycle</li>
+            </ul>
+          </div>
+
+          <div class="matrix-card card-recorded">
+            <h3><span class="badge-source badge-recorded">RECORDED</span> Cryptographic Ledger</h3>
+            <p>Immutable SQLite ledger (`homelab.sqlite3`) housing historical blocks on AMD 1.5 (`ralfiia-amd`).</p>
+            <ul>
+              <li>120 verified chronological blocks</li>
+              <li>Head hash: 88a548816e6475fa5189f15b648329066ff6b2f947b7d879c64f68154f4d5fac</li>
+              <li>Daily automated atomic backup with SHA-256 verification</li>
+              <li>Incident rules derive verifiable evidence without altering ledger</li>
+            </ul>
+          </div>
+
+          <div class="matrix-card card-synthetic">
+            <h3><span class="badge-source badge-synthetic">SYNTHETIC</span> Isolated Public Judge Lab</h3>
+            <p>Public competition showcase (`ghostbridge.innerchispa.us` / GitHub Pages) running deterministic synthetic fixtures.</p>
+            <ul>
+              <li>Entirely offline browser simulation for zero customer risk</li>
+              <li>Controlled test vectors: Night Watch, Normal Shift, access rejection</li>
+              <li>Completely isolated from real household hardware</li>
+              <li>Enables external judges to evaluate explainability without private access</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inspector Modal -->
+    <div id="evidence-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div class="modal-header">
+          <h2 id="modal-title" style="font-size:0.95rem; font-family:var(--font-mono); color:var(--cyan);">Evidence Proof Inspector</h2>
+          <button id="modal-close-btn" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom:12px; display:flex; gap:8px;">
+            <span class="badge-source badge-recorded">RECORDED PROOF</span>
+            <span id="modal-badge-status" class="badge-source badge-live">CHAIN VALID</span>
+          </div>
+          <pre id="modal-content" class="code-block"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      InnerChispa LLC · GhostBridge Autonomous Lab · Sovereign Local AI on AMD Radeon AI PRO R9700 · Intel 1.4 HA Bridge
+    </footer>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.getAttribute('data-tab');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    // Modal controls
+    const modal = document.getElementById('evidence-modal');
+    document.getElementById('modal-close-btn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    function showModal(title, data) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-content').textContent = JSON.stringify(data, null, 2);
+      modal.classList.add('open');
+    }
+
+    // Live API Data Fetching
+    async function syncData() {
+      const refreshBtn = document.getElementById('refresh-btn');
+      refreshBtn.disabled = true;
+      refreshBtn.style.opacity = '0.6';
+
+      try {
+        // 1. Health
+        const hRes = await fetch('/api/ghostbridge/health');
+        if (hRes.ok) {
+          const h = await hRes.json();
+          document.getElementById('node-badge').textContent = `NODE: ${h.node} (private-lan)`;
+          document.getElementById('val-ledger-blocks').innerHTML = `${h.ledger.checked} <span style="font-size:0.85rem; color:var(--emerald);">BLOCKS</span>`;
+          document.getElementById('val-ledger-head').textContent = `HEAD: ${h.ledger.head.substring(0, 16)}...${h.ledger.head.substring(58)}`;
+          
+          const haOk = h.ha_connection && h.ha_connection.connected;
+          const haVal = document.getElementById('val-ha-status');
+          const haBadge = document.getElementById('badge-ha-link');
+          if (haOk) {
+            haVal.textContent = 'CONNECTED';
+            haVal.style.color = 'var(--emerald)';
+            haBadge.className = 'badge-source badge-live';
+            haBadge.textContent = 'LIVE';
+          } else {
+            haVal.textContent = 'OFFLINE';
+            haVal.style.color = 'var(--amber)';
+            haBadge.className = 'badge-source badge-stale';
+            haBadge.textContent = 'STALE/OFFLINE';
+          }
+        }
+
+        // 2. Sensors
+        const sRes = await fetch('/api/ghostbridge/sensors');
+        if (sRes.ok) {
+          const sensors = await sRes.json();
+          document.getElementById('val-sensor-count').innerHTML = `${sensors.length} <span style="font-size:0.85rem; color:var(--cyan);">ZONES</span>`;
+          renderSensors(sensors);
+        }
+
+        // 3. Incidents
+        const iRes = await fetch('/api/ghostbridge/incidents');
+        if (iRes.ok) {
+          const incidents = await iRes.json();
+          document.getElementById('val-incident-count').innerHTML = `${incidents.length} <span style="font-size:0.85rem; color:var(--text-muted);">CASES</span>`;
+          renderIncidents(incidents);
+        }
+
+        // 4. Events
+        const eRes = await fetch('/api/ghostbridge/events?limit=25');
+        if (eRes.ok) {
+          const events = await eRes.json();
+          renderEvents(events);
+        }
+
+      } catch (err) {
+        console.error('Sync failed:', err);
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.style.opacity = '1';
+      }
+    }
+
+    function renderSensors(sensors) {
+      const container = document.getElementById('sensors-grid');
+      container.innerHTML = '';
+      if (!sensors || sensors.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-family:var(--font-mono); padding:20px;">No sensor zones configured.</div>';
+        return;
+      }
+
+      document.getElementById('live-reading-time').textContent = `Reading: ${new Date().toLocaleTimeString()} (LIVE)`;
+
+      sensors.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'sensor-item';
+        const isLive = s.source === 'LIVE';
+        const badgeClass = isLive ? 'badge-live' : 'badge-stale';
+        const stateClass = (s.live_state === 'closed' || s.live_state === 'off') ? 'state-closed' : 'state-open';
+
+        item.innerHTML = `
+          <div class="sensor-top">
+            <div>
+              <div class="sensor-name">${s.name}</div>
+              <div class="sensor-id">${s.entity_id}</div>
+            </div>
+            <span class="badge-source ${badgeClass}">${s.source}</span>
+          </div>
+          <div class="sensor-state-row">
+            <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); text-transform:uppercase;">${s.kind}</span>
+            <span class="state-pill ${stateClass}">${s.live_state}</span>
+          </div>
+          <div class="sensor-meta">
+            <span>Changed: ${s.last_changed ? new Date(s.last_changed).toLocaleTimeString() : 'N/A'}</span>
+            <span>Zone: ${s.id}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderIncidents(incidents) {
+      const tbody = document.getElementById('incidents-tbody');
+      tbody.innerHTML = '';
+      if (!incidents || incidents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-dim); padding:20px;">No incidents detected.</td></tr>';
+        return;
+      }
+
+      incidents.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="color:var(--cyan); font-weight:600;">${c.id}</td>
+          <td><span class="badge-source badge-recorded">${c.rule}</span></td>
+          <td>${c.zone_id || c.name || 'Zone'}</td>
+          <td><span style="color:var(--amber); font-weight:700;">${c.severity || 'HIGH'}</span></td>
+          <td>${c.at || 'N/A'}</td>
+          <td>
+            <button class="btn-action" style="padding:4px 8px; font-size:0.7rem;" onclick='inspectEvidence("${c.id}")'>
+              View Proof ↗
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderEvents(events) {
+      const tbody = document.getElementById('events-tbody');
+      tbody.innerHTML = '';
+      if (!events || events.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-dim); padding:20px;">No ledger blocks available.</td></tr>';
+        return;
+      }
+
+      // Reverse to show newest first
+      events.slice().reverse().forEach(e => {
+        const tr = document.createElement('tr');
+        const hashDisplay = e.hash ? `${e.hash.substring(0, 12)}...` : 'N/A';
+        const prevDisplay = e.prev_hash ? `${e.prev_hash.substring(0, 12)}...` : (e.previous ? `${e.previous.substring(0, 12)}...` : 'N/A');
+        tr.innerHTML = `
+          <td style="color:var(--cyan); font-weight:700;">#${e.seq}</td>
+          <td>${e.event_id || (e.payload && e.payload.event && e.payload.event.id) || 'event'}</td>
+          <td class="hash-cell" title="${e.hash}" onclick='inspectReceipt("${e.hash}")'>${hashDisplay}</td>
+          <td class="hash-cell" title="${e.prev_hash || e.previous}">${prevDisplay}</td>
+          <td><span class="badge-source badge-recorded">RECORDED</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function inspectEvidence(caseId) {
+      try {
+        const res = await fetch(`/api/ghostbridge/evidence/${caseId}`);
+        if (res.ok) {
+          const data = await res.json();
+          showModal(`Cryptographic Evidence Proof: ${caseId}`, data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function inspectReceipt(hash) {
+      try {
+        const res = await fetch(`/api/ghostbridge/receipts/${hash}`);
+        if (res.ok) {
+          const data = await res.json();
+          showModal(`Cryptographic Block Receipt: ${hash}`, data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', syncData);
+
+    // Initial sync and 10-second polling
+    syncData();
+    setInterval(syncData, 10000);
+  </script>
+</body>
+</html>

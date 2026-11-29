@@ -125,3 +125,63 @@ class ServiceTests(unittest.TestCase):
     def test_read_only_post_blocked(self):
         resp = self.client.post("/api/ghostbridge/events", json={"forbidden": True})
         self.assertEqual(resp.status_code, 405)
+
+    def test_live_lab_static_serving(self):
+        resp = self.client.get("/live-lab")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/html", resp.headers.get("content-type", ""))
+
+        resp_alias = self.client.get("/live")
+        self.assertEqual(resp_alias.status_code, 200)
+
+    def test_source_badges_in_responses(self):
+        s_resp = self.client.get("/api/ghostbridge/sensors")
+        self.assertEqual(s_resp.status_code, 200)
+        sensors = s_resp.json()
+        for s in sensors:
+            self.assertIn("source", s)
+            self.assertIn(s["source"], ("LIVE", "STALE/OFFLINE"))
+            self.assertIn("reading_timestamp", s)
+
+        e_resp = self.client.get("/api/ghostbridge/events")
+        self.assertEqual(e_resp.status_code, 200)
+        events = e_resp.json()
+        for e in events:
+            self.assertEqual(e.get("source"), "RECORDED")
+
+        i_resp = self.client.get("/api/ghostbridge/incidents")
+        self.assertEqual(i_resp.status_code, 200)
+        incidents = i_resp.json()
+        for inc in incidents:
+            self.assertEqual(inc.get("source"), "RECORDED")
+
+    def test_operator_token_authorization(self):
+        import os
+        # Test without operator token (open by default for loopback dev)
+        resp_open = self.client.get("/api/ghostbridge/sensors")
+        self.assertEqual(resp_open.status_code, 200)
+
+        # Enforce operator token
+        os.environ["GHOSTBRIDGE_OPERATOR_TOKEN"] = "test-secret-operator-token-xyz"
+        try:
+            # Missing token -> 401
+            resp_missing = self.client.get("/api/ghostbridge/sensors")
+            self.assertEqual(resp_missing.status_code, 401)
+
+            # Wrong token -> 401
+            resp_wrong = self.client.get("/api/ghostbridge/sensors", headers={"X-GhostBridge-Token": "wrong-token"})
+            self.assertEqual(resp_wrong.status_code, 401)
+
+            # Valid X-GhostBridge-Token -> 200
+            resp_hdr = self.client.get("/api/ghostbridge/sensors", headers={"X-GhostBridge-Token": "test-secret-operator-token-xyz"})
+            self.assertEqual(resp_hdr.status_code, 200)
+
+            # Valid Bearer token -> 200
+            resp_bearer = self.client.get("/api/ghostbridge/sensors", headers={"Authorization": "Bearer test-secret-operator-token-xyz"})
+            self.assertEqual(resp_bearer.status_code, 200)
+
+            # Health check remains open for liveness probe
+            resp_health = self.client.get("/api/ghostbridge/health")
+            self.assertEqual(resp_health.status_code, 200)
+        finally:
+            del os.environ["GHOSTBRIDGE_OPERATOR_TOKEN"]
