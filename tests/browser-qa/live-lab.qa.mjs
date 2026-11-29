@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Live Lab console QA in real Chrome against the REAL private FastAPI service, with an invented config and token.
  * No Home Assistant is contacted: the service cannot reach one, which is exactly the OFFLINE/STALE path we want to see.
  * Authored by Kiro (Kiroween 2026). Run: node tests/browser-qa/live-lab.qa.mjs   (needs Chrome and `pip install fastapi uvicorn`)

@@ -1,4 +1,4 @@
-﻿/* GhostBridge Live Lab: pure logic and DOM builders.
+/* GhostBridge Live Lab: pure logic and DOM builders.
  * Every value that comes from the API is written with textContent. There is no innerHTML and no inline handler.
  * The operator token lives in memory only: never in the URL, localStorage or a cookie. */
 (function (root) {
