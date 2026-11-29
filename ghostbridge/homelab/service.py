@@ -53,7 +53,7 @@ def get_health() -> Dict[str, Any]:
     return {
         "status": "ok",
         "service": "ghostbridge-homelab-private",
-        "node": os.environ.get("GHOSTBRIDGE_NODE_ID", "intel-homelab-primary"),
+        "node": os.environ.get("GHOSTBRIDGE_NODE_ID", "amd-homelab-primary"),
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "ledger": {
             "valid": integrity.get("valid", False),
@@ -61,11 +61,26 @@ def get_health() -> Dict[str, Any]:
             "head": integrity.get("head"),
         },
         "ha_connection": {
-            "url": ha_url,
+            "url": "[REDACTED_LAN]",
             "connected": ha_ok,
             "read_only": True,
         },
     }
+
+
+@app.get("/health")
+def get_health_alias() -> Dict[str, Any]:
+    return get_health()
+
+
+@app.get("/api/status")
+def get_status_alias() -> Dict[str, Any]:
+    return get_health()
+
+
+@app.get("/evidence")
+def get_evidence_alias() -> List[Dict[str, Any]]:
+    return get_incidents()
 
 
 @app.get("/api/ghostbridge/sensors")
