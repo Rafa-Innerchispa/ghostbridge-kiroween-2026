@@ -1,0 +1,52 @@
+1
+00:00:00,000 --> 00:00:12,000
+Old buildings speak in alarms: a door relay, a card reader, a camera.
+Each one talks alone, and at night an operator has to guess which signals belong together.
+
+2
+00:00:12,000 --> 00:00:28,000
+GhostBridge brings those legacy signals together. Every event is normalized,
+sealed in a SHA-256 chain, and turned into one incident you can read.
+This runs locally in the browser, on synthetic data.
+
+3
+00:00:28,000 --> 00:00:52,000
+The rule is simple and explainable: a rejected badge, then a door held open
+for two minutes, within five minutes. At 299 and 120 seconds, that is one case.
+One second later, 301 and 119, no case, and GhostBridge says exactly
+which condition failed, and by how much.
+
+4
+00:00:52,000 --> 00:01:10,000
+Replay the incident beat by beat. Every moment comes from the ledger,
+and times that are computed say so, instead of pretending to be recorded.
+
+5
+00:01:10,000 --> 00:01:28,000
+Now try to change the past. Edit one field in a copy of the ledger,
+and the chain breaks at that exact row. The original stays verified.
+
+6
+00:01:28,000 --> 00:01:50,000
+And don't trust our code either. Export the evidence and verify it with a short
+standard-library Python script that has no GhostBridge code in it.
+Change one character and it fails at the row you touched.
+
+7
+00:01:50,000 --> 00:02:12,000
+We also ran the same engine on real Home Assistant history from our own lab.
+Names and dates are sanitized, and this is an export, not a live feed.
+Same hash chain, same verifier. A door contact that sat open for ten hours
+with a dead battery is reported as a sensor fault, not an intrusion.
+
+8
+00:02:12,000 --> 00:02:34,000
+GhostBridge was built with Kiro. Specs and steering set the rules,
+hooks guard every shell command, a custom UI agent built the views
+and an independent QA agent found real defects. Our own MCP server,
+packaged as a Kiro Power, lets Kiro audit the evidence through the real engine.
+
+9
+00:02:34,000 --> 00:02:45,000
+From disconnected alarms to one explained incident, with evidence anyone can verify.
+GhostBridge: old signals, new instincts.
