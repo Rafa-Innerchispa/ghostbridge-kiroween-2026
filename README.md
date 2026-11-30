@@ -6,17 +6,12 @@ systems into explainable incidents and inspectable evidence. A local-first
 **Resurrection**-category project for Kiroween 2026 by InnerChispa LLC: legacy relays, card
 readers and cameras (simulated with synthetic data), brought back as one explained, verifiable incident.
 
-**Status (November 17, 2026):** a stack of four draft PRs adds the immersive Control Room and the
-competition features on top of `main`: [#10 Signal Forge](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/10) (ChatGPT/Codex),
-[#14 Immersive Control Room](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/14),
-[#15 agentic validation](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/15) and
-[#16 Incident Time Machine and Evidence Trust Lab](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/16) (Kiro).
-On the #16 head: **188 Python and 382 Node tests**, 18 syntax checks, CI green, plus 506 real-Chrome checks run by hand.
-The stack is **not merged or deployed yet**, so the public site still shows `main`. Judges: see the
-[judge guide](docs/submission/JUDGE_GUIDE.md). Full history below and in [Kiro evidence](docs/KIRO_EVIDENCE.md).
-
-**Earlier status (November 10, 2026):** GhostBridge's **four reviewed Kiro development PRs are merged**: [#2 severity filtering](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/2), [#4 CSV/access adapters](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/4), [#5 correlated cases](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/5), and [#8 Interactive Evidence Reconstruction](https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026/pull/8). PR #8 adds a **ledger-driven 2.5D case replay**, Play/Pause/Step/Speed controls, exclusion reasoning, and a full SHA-256 inspector. Independent review found no blocker and merged it as `bc747644e36913fb2ce9a6dff66b65d394945fe7`. The last PR head and merge CI passed **159 Python + 157 Node tests + 8 syntax checks = 324 checks**, zero failures. Kiro reports 89 scripted Chrome checks and 14 headless-Chrome screenshots, not an independent live-site assessment. A one-off local Python error remains unexplained, but did not recur in CI. **Further feature coding and video generation are paused pending final public-site QA**; the previous visual concepts and preliminary video cuts are retained. The final video and official Devpost entry are pending.
-
+**Status (end of November 2026):** the public lab, the Control Room, the Incident Time Machine, the Evidence Trust Lab,
+sealed receipts, bring-your-own-log import and the independent verifier are merged and published. The public site runs
+**synthetic data only**. An optional, private home lab mode (`ghostbridge/homelab`, see [docs/HOMELAB.md](docs/HOMELAB.md)) imports
+the owner's own Home Assistant history into a separate private ledger; its data never enters this repository. A live link from
+Home Assistant to a private console is **built but not yet validated end to end**, and no physical action has been run through GhostBridge.
+Judges: start with the [judge guide](docs/submission/JUDGE_GUIDE.md), then [Kiro evidence](docs/KIRO_EVIDENCE.md). Test counts are in CI, not repeated here.
 Source: https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026
 
 ## Run locally
