@@ -10,7 +10,7 @@
       "autoApprove": [
         "list_scenarios",
         "run_scenario",
-        "forge_boundary",
+        "check_timing",
         "verify_ledger"
       ]
     }
