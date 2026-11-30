@@ -242,7 +242,7 @@ class PrivacyTests(unittest.TestCase):
             self.assertEqual(assert_private(Path(tmp) / "x.csv").parent, Path(tmp).resolve())
 
     def test_repo_holds_no_home_lab_data(self):
-        patterns = [re.compile(p) for p in (r"192\.168\.\d+\.\d+", r"binary_sensor\.[a-z_]*zona_\d+", r"eyJ[A-Za-z0-9_-]{20,}", r"ops_[0-9a-f]{12}")]
+        patterns = [re.compile(p) for p in (r"192\.168\.\d+\.\d+", r"binary_sensor\.[a-z_]*zona_\d+", r"eyJ[A-Za-z0-9_-]{20,}", r"ops_[0-9a-f]{12}", r"(?i)inneros", r"(?i)ralfi", r"/home/[a-z][a-z0-9_-]*/", r"(?i)\bantigravity\b")]
         skip_dirs = {".git", "node_modules", "__pycache__", ".pytest_cache", "evidence", "qa-design-audit", "wip", "inbox"}
         this = Path(__file__).resolve()
         for path in REPO_ROOT.rglob("*"):
