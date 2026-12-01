@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostBridge // Live Lab · Private Hardware Telemetry & Cryptographic Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #06080d;
+      --bg-card: rgba(13, 18, 27, 0.85);
+      --bg-card-hover: rgba(18, 25, 38, 0.95);
+      --border-subtle: rgba(0, 229, 255, 0.12);
+      --border-focus: rgba(0, 229, 255, 0.35);
+      --cyan: #00e5ff;
+      --cyan-glow: rgba(0, 229, 255, 0.25);
+      --emerald: #00e676;
+      --emerald-glow: rgba(0, 230, 118, 0.25);
+      --amber: #ffb300;
+      --amber-glow: rgba(255, 179, 0, 0.25);
+      --blue: #2979ff;
+      --blue-glow: rgba(41, 121, 255, 0.25);
+      --violet: #b388ff;
+      --violet-glow: rgba(179, 136, 255, 0.25);
+      --rose: #ff1744;
+      --text-main: #f0f4f8;
+      --text-muted: #8292a2;
+      --text-dim: #4d5c6d;
+      --font-sans: 'Space Grotesk', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(41, 121, 255, 0.04) 0%, transparent 45%),
+        linear-gradient(180deg, #06080d 0%, #090d14 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Grid layout */
+    .app-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(41, 121, 255, 0.1));
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 2;
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-text h1 span.pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
+    }
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(41, 121, 255, 0.15));
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: rgba(0, 229, 255, 0.25);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .metric-card:hover {
+      border-color: var(--border-focus);
+    }
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .metric-title {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .metric-sub {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    /* Source Badges */
+    .badge-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-live {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.15);
+    }
+    .badge-recorded {
+      background: rgba(41, 121, 255, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(41, 121, 255, 0.35);
+      box-shadow: 0 0 8px rgba(41, 121, 255, 0.15);
+    }
+    .badge-stale {
+      background: rgba(255, 179, 0, 0.12);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.35);
+    }
+    .badge-synthetic {
+      background: rgba(179, 136, 255, 0.12);
+      color: var(--violet);
+      border: 1px solid rgba(179, 136, 255, 0.35);
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.04);
+    }
+
+    /* Content Panes */
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Sensor Grid */
+    .sensor-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .sensor-item {
+      background: rgba(18, 25, 38, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .sensor-item:hover {
+      border-color: var(--border-focus);
+      background: rgba(18, 25, 38, 0.9);
+    }
+    .sensor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sensor-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+    .sensor-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .sensor-state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+    .state-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .state-closed, .state-off {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+    .state-open, .state-on {
+      background: rgba(255, 179, 0, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.4);
+    }
+    .sensor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Tables */
+    .data-table-wrapper {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    table.data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    table.data-table tr:hover td {
+      background: rgba(0, 229, 255, 0.02);
+    }
+    .hash-cell {
+      color: var(--cyan);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .hash-cell:hover {
+      text-decoration: underline;
+    }
+
+    /* Provenance Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .matrix-card {
+      background: rgba(18, 25, 38, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .matrix-card.card-live { border-top: 3px solid var(--emerald); }
+    .matrix-card.card-recorded { border-top: 3px solid var(--blue); }
+    .matrix-card.card-synthetic { border-top: 3px solid var(--violet); }
+    .matrix-card h3 {
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .matrix-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .matrix-card ul {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .matrix-card ul li::before {
+      content: "▹ ";
+      color: var(--cyan);
+    }
+
+    /* Inspector Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(4, 6, 10, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-window {
+      background: var(--bg-card);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 32px var(--cyan-glow);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    pre.code-block {
+      background: #040609;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px;
+      border-radius: 6px;
+      color: #a4e4de;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .brand-text h1 { font-size: 1rem; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .sensor-cards { grid-template-columns: 1fr; }
+    }
+
+    .badge-offline {
+      background: rgba(255, 82, 82, 0.12);
+      color: #ff6e6e;
+      border: 1px solid rgba(255, 82, 82, 0.4);
+    }
+    .state-unknown { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.12); }
+    .sensor-top { flex-wrap: wrap; }
+    .sensor-who { min-width: 0; flex: 1 1 140px; }
+    .sensor-name, .sensor-id { overflow-wrap: anywhere; }
+    .sensor-kind { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; }
+    .cell-id { color: var(--cyan); font-weight: 600; }
+    .cell-sev { color: var(--amber); font-weight: 700; }
+    .btn-small { padding: 4px 8px; font-size: 0.7rem; }
+    .mode-banner { display: none; margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; }
+    .mode-banner.show { display: block; }
+    .mode-banner.synthetic { background: rgba(179,136,255,0.12); border: 1px solid rgba(179,136,255,0.4); color: var(--violet); }
+    .mode-banner.offline { background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.4); color: #ff8a8a; }
+    .mode-banner.auth { background: rgba(255,179,0,0.1); border: 1px solid rgba(255,179,0,0.4); color: var(--amber); }
+    .token-box { display: flex; gap: 8px; align-items: center; }
+    .token-box input { background: rgba(18,25,38,0.8); border: 1px solid rgba(255,255,255,0.14); color: var(--text-main); border-radius: 6px; padding: 7px 10px; font-family: var(--font-mono); font-size: 0.75rem; width: 170px; }
+    .token-box input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+    .approval-note { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
+    .approval-steps { margin: 10px 0 0 18px; padding: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.7; }
+    @media (max-width: 720px) { .token-box input { width: 120px; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>GhostBridge Live Lab <span class="pill">PRIVATE CONSOLE</span></h1>
+          <p>Home Assistant telemetry · read-only private console</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="meta-tag">
+          <span class="pulse-dot"></span>
+          <span id="node-badge">NODE: not connected</span>
+        </div>
+        <div class="meta-tag">
+          <span>READ-ONLY</span>
+        </div>
+        <div class="token-box">
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="token" aria-label="Operator token (kept in memory only)">
+        </div>
+        <button id="demo-btn" class="btn-action" type="button">Synthetic demo</button>
+        <button id="refresh-btn" class="btn-action">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          <span id="refresh-label">Sync Now</span>
+        </button>
+      </div>
+    </header>
+    <div id="mode-banner" class="mode-banner" role="status" aria-live="polite"></div>
+
+    <!-- Metrics Row -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Cryptographic Invariant</span>
+          <span class="badge-source badge-offline" id="badge-ledger">OFFLINE</span>
+        </div>
+        <div class="metric-value" id="val-ledger-blocks">&mdash;</div>
+        <div class="metric-sub" id="val-ledger-head">HEAD: &mdash;</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Home Assistant Link</span>
+          <span class="badge-source badge-offline" id="badge-ha-link">OFFLINE</span>
+        </div>
+        <div class="metric-value" id="val-ha-status" style="color:var(--text-muted);">&mdash;</div>
+        <div class="metric-sub">READ-ONLY · address hidden</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Hardware Sensor Grid</span>
+          <span class="badge-source badge-offline" id="badge-sensors">OFFLINE</span>
+        </div>
+        <div class="metric-value" id="val-sensor-count">&mdash;</div>
+        <div class="metric-sub">PIR MOTION & CONTACT DOORS</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Derived Incidents</span>
+          <span class="badge-source badge-offline" id="badge-incidents">OFFLINE</span>
+        </div>
+        <div class="metric-value" id="val-incident-count" style="color:var(--amber);">&mdash;</div>
+        <div class="metric-sub">OPEN OUTSIDE SCHEDULE RULES</div>
+      </div>
+    </div>
+
+    <!-- Tabs Nav -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-sensors">
+        <span class="badge-source badge-offline" id="tabbadge-sensors" style="font-size:0.6rem;">OFFLINE</span>
+        Hardware Sensors (<span id="tabcount-sensors">&mdash;</span>)
+      </button>
+      <button class="tab-btn" data-tab="tab-incidents">
+        <span class="badge-source badge-offline" id="tabbadge-incidents" style="font-size:0.6rem;">OFFLINE</span>
+        Derived Incidents (<span id="tabcount-incidents">&mdash;</span>)
+      </button>
+      <button class="tab-btn" data-tab="tab-events">
+        <span class="badge-source badge-offline" id="tabbadge-events" style="font-size:0.6rem;">OFFLINE</span>
+        Cryptographic Ledger (<span id="tabcount-events">&mdash;</span>)
+      </button>
+      <button class="tab-btn" data-tab="tab-actions">
+        <span class="badge-source badge-offline" id="tabbadge-actions" style="font-size:0.6rem;">OFFLINE</span>
+        Actuator Actions (<span id="tabcount-actions">&mdash;</span>)
+      </button>
+      <button class="tab-btn" data-tab="tab-matrix">
+        <span class="badge-source badge-synthetic" style="font-size:0.6rem;">PROVENANCE</span>
+        Source Architecture Matrix
+      </button>
+    </div>
+
+    <!-- TAB 1: Sensors -->
+    <div id="tab-sensors" class="tab-pane active">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Home Assistant zone snapshot</span>
+            <span class="badge-source badge-offline" id="badge-source-live">OFFLINE</span>
+          </div>
+          <span id="live-reading-time" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim);">Reading: none yet</span>
+        </div>
+        <div id="sensors-grid" class="sensor-cards">
+          <div style="color:var(--text-muted); font-family:var(--font-mono); padding:20px;">Connecting to private API...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Incidents -->
+    <div id="tab-incidents" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Cryptographic Incidents Derived from Immutable Ledger</span>
+            <span class="badge-source badge-offline" data-prov="recorded">OFFLINE</span>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Rules: schedule, dwell, contact</span>
+        </div>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Rule</th>
+                <th>Zone / Entity</th>
+                <th>Severity</th>
+                <th>Detected At (UTC)</th>
+                <th>Proof Action</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-tbody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-dim);">Loading incidents...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Events -->
+    <div id="tab-events" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Cryptographic SQLite Ledger Blocks</span>
+            <span class="badge-source badge-offline" data-prov="recorded">OFFLINE</span>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Immutable SHA-256 Chain</span>
+        </div>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Seq #</th>
+                <th>Event ID</th>
+                <th>Block Hash</th>
+                <th>Previous Hash</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              <tr><td colspan="5" style="text-align:center; color:var(--text-dim);">Loading ledger rows...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3b: Owner-Gated Actuator Actions -->
+    <div id="tab-actions" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            Owner-Gated Actuator Actions (TTL &le; 120s)
+            <span class="badge-source badge-offline" id="badge-actions">OFFLINE</span>
+          </div>
+        </div>
+        <div style="padding:16px 20px; border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:rgba(0,229,255,0.02);">
+          <label for="action-entity-input" style="font-size:0.8rem; font-family:var(--font-mono); color:var(--text-muted);">Allowlisted Light:</label>
+          <input type="text" id="action-entity-input" placeholder="light.example_lamp" list="allowed-lights-list" style="background:#0b1019; border:1px solid var(--border-subtle); color:var(--text-main); font-family:var(--font-mono); font-size:0.8rem; padding:6px 10px; border-radius:6px; min-width:240px;" />
+          <datalist id="allowed-lights-list"></datalist>
+          <label for="action-select" style="font-size:0.8rem; font-family:var(--font-mono); color:var(--text-muted);">Action:</label>
+          <select id="action-select" style="background:#0b1019; border:1px solid var(--border-subtle); color:var(--text-main); font-family:var(--font-mono); font-size:0.8rem; padding:6px 10px; border-radius:6px;">
+            <option value="turn_on">turn_on (Light ON)</option>
+            <option value="turn_off">turn_off (Light OFF)</option>
+          </select>
+          <button class="btn-action" id="request-action-btn" type="button">Request Action (Operator)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Entity</th>
+                <th>Action</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Evidence Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="actions-tbody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No action requests recorded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Provenance Matrix -->
+    <div id="tab-matrix" class="tab-pane">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>GhostBridge Multi-Tier Provenance Matrix</span>
+            <span class="badge-source badge-synthetic">AUDIT ARCHITECTURE</span>
+          </div>
+        </div>
+        <div class="matrix-grid">
+          <div class="matrix-card card-live">
+            <h3><span class="badge-source badge-live">LIVE</span> Hardware Sensor Bridge</h3>
+            <p>Read-only HTTP connection from the private service to the owner's local Home Assistant. The address is never shown here.</p>
+            <ul>
+              <li>Reads the real state of the configured door and motion zones</li>
+              <li>Read-only: this console cannot send any command</li>
+              <li>Home Assistant credentials stay on the server, never in this page</li>
+              <li>Fresh timestamps measured dynamically per poll cycle</li>
+            </ul>
+          </div>
+
+          <div class="matrix-card card-recorded">
+            <h3><span class="badge-source badge-recorded">RECORDED</span> Cryptographic Ledger</h3>
+            <p>Private SQLite ledger with a SHA-256 hash chain, on the private server.</p>
+            <ul>
+              <li>Every block is checked on each read</li>
+              <li>The head hash is shown at the top of this page</li>
+              <li>Backups are verified by the server, not by this page</li>
+              <li>Incident rules derive verifiable evidence without altering ledger</li>
+            </ul>
+          </div>
+
+          <div class="matrix-card card-synthetic">
+            <h3><span class="badge-source badge-synthetic">SYNTHETIC</span> Isolated Public Judge Lab</h3>
+            <p>Public competition showcase (`ghostbridge.innerchispa.us` / GitHub Pages) running deterministic synthetic fixtures.</p>
+            <ul>
+              <li>Entirely offline browser simulation for zero customer risk</li>
+              <li>Controlled test vectors: Night Watch, Normal Shift, access rejection</li>
+              <li>Completely isolated from real household hardware</li>
+              <li>Enables external judges to evaluate explainability without private access</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inspector Modal -->
+    <div id="evidence-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div class="modal-header">
+          <h2 id="modal-title" style="font-size:0.95rem; font-family:var(--font-mono); color:var(--cyan);">Evidence Proof Inspector</h2>
+          <button id="modal-close-btn" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom:12px; display:flex; gap:8px;">
+            <span class="badge-source badge-recorded" id="modal-badge-source">RECORDED PROOF</span>
+            <span id="modal-badge-status" class="badge-source badge-stale">CHAIN NOT CHECKED</span>
+          </div>
+          <pre id="modal-content" class="code-block"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      GhostBridge Live Lab · private console · read-only · never published
+    </footer>
+  </div>
+
+  <script src="/live-lab/assets/lab.js"></script>
+  <script>
+    (function () {
+      var L = window.GBLab;
+      var $ = function (id) { return document.getElementById(id); };
+      var token = '';
+      var state = { mode: 'live', fetchOk: false, haConnected: false, lastOkAt: null, now: Date.now(), showEntityIds: false, formatTime: function (iso) { return new Date(iso).toLocaleTimeString(); } };
+
+      function setBadge(id, name) { var n = $(id); if (n) { n.className = 'badge-source ' + L.badge(document, name).className.split(' ')[1]; n.textContent = name; } }
+      function setCount(id, value, unit) { var n = $(id); n.textContent = ''; n.appendChild(document.createTextNode(String(value))); if (unit) { var u = document.createElement('span'); u.style.cssText = 'font-size:0.85rem; margin-left:6px; color:var(--text-muted);'; u.textContent = unit; n.appendChild(u); } }
+      function banner(kind, text) { var b = $('mode-banner'); b.className = 'mode-banner' + (kind ? ' show ' + kind : ''); b.textContent = text || ''; }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          $(btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+
+      var modal = $('evidence-modal');
+      $('modal-close-btn').addEventListener('click', function () { modal.classList.remove('open'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
+      function showModal(title, data) {
+        $('modal-title').textContent = title;
+        var proof = data && data.cryptographic_proof; var st = $('modal-badge-status');
+        var valid = proof ? proof.chain_valid === true : (data && data.status === 'VERIFIED');
+        var known = !!proof || (data && typeof data.status === 'string');
+        st.className = 'badge-source ' + (!known ? 'badge-stale' : (valid ? 'badge-live' : 'badge-offline'));
+        st.textContent = !known ? 'CHAIN NOT CHECKED' : (valid ? 'CHAIN VALID' : 'CHAIN NOT VALID');
+        $('modal-content').textContent = JSON.stringify(data, null, 2);
+        modal.classList.add('open');
+      }
+
+      function paint(health, sensors, incidents, events, actions, allowlist) {
+        state.now = Date.now();
+        var prov = function (s) { return L.provenance(state, s); };
+        var overall = L.provenance(state, null);
+        var rec = L.recordedProvenance(state);
+        document.querySelectorAll('[data-prov="recorded"]').forEach(function (n) { n.className = 'badge-source ' + L.badge(document, rec).className.split(' ')[1]; n.textContent = rec; });
+        if (health) {
+          $('node-badge').textContent = 'NODE: ' + (health.node || 'unknown');
+          var ledger = health.ledger || {};
+          setCount('val-ledger-blocks', ledger.checked == null ? '\u2014' : ledger.checked, 'BLOCKS');
+          $('val-ledger-head').textContent = 'HEAD: ' + (typeof ledger.head === 'string' ? ledger.head.slice(0, 16) + '\u2026' + ledger.head.slice(-6) : '\u2014');
+          setBadge('badge-ledger', rec);
+          var ha = $('val-ha-status');
+          ha.textContent = state.mode === 'synthetic' ? 'SYNTHETIC' : (state.haConnected ? 'CONNECTED' : 'NOT CONNECTED');
+          ha.style.color = state.haConnected || state.mode === 'synthetic' ? 'var(--emerald)' : 'var(--amber)';
+          setBadge('badge-ha-link', state.mode === 'synthetic' ? 'SYNTHETIC' : (state.haConnected ? overall : (state.fetchOk ? 'STALE' : 'OFFLINE')));
+        }
+        var grid = $('sensors-grid'); L.clear(grid);
+        if (sensors) {
+          setCount('val-sensor-count', sensors.length, 'ZONES');
+          $('tabcount-sensors').textContent = sensors.length;
+          setBadge('badge-sensors', overall); setBadge('tabbadge-sensors', overall); setBadge('badge-source-live', overall);
+          if (!sensors.length) { var none = document.createElement('div'); none.className = 'approval-note'; none.textContent = 'No sensor zones configured.'; grid.appendChild(none); }
+          sensors.forEach(function (s) { grid.appendChild(L.sensorCard(document, s, state)); });
+          $('live-reading-time').textContent = 'Reading: ' + new Date(state.lastOkAt || Date.now()).toLocaleTimeString() + ' (' + overall + ')';
+        } else {
+          setBadge('badge-sensors', overall); setBadge('tabbadge-sensors', overall); setBadge('badge-source-live', overall);
+          if (!grid.firstChild) { var msg = document.createElement('div'); msg.className = 'approval-note'; msg.textContent = 'No reading available.'; grid.appendChild(msg); }
+        }
+        var ib = $('incidents-tbody'); L.clear(ib);
+        if (incidents) {
+          setCount('val-incident-count', incidents.length, 'CASES'); $('tabcount-incidents').textContent = incidents.length;
+          setBadge('badge-incidents', rec); setBadge('tabbadge-incidents', rec);
+          incidents.forEach(function (c) { ib.appendChild(L.incidentRow(document, c, state, inspectEvidence)); });
+          if (!incidents.length) { var r = document.createElement('tr'); var d = document.createElement('td'); d.colSpan = 6; d.textContent = 'No incidents derived.'; r.appendChild(d); ib.appendChild(r); }
+        }
+        var dl = $('allowed-lights-list');
+        if (dl && allowlist && Array.isArray(allowlist.allowed_lights)) {
+          L.clear(dl);
+          allowlist.allowed_lights.forEach(function (lid) {
+            var opt = document.createElement('option');
+            opt.value = lid;
+            dl.appendChild(opt);
+          });
+          var inp = $('action-entity-input');
+          if (inp && !inp.value && allowlist.allowed_lights.length === 1) {
+            inp.value = allowlist.allowed_lights[0];
+          }
+        }
+        var ab = $('actions-tbody');
+        if (ab) {
+          L.clear(ab);
+          if (actions) {
+            $('tabcount-actions').textContent = actions.length;
+            setBadge('tabbadge-actions', rec);
+            setBadge('badge-actions', rec);
+            actions.forEach(function (act) { ab.appendChild(L.actionRow(document, act, state, inspectActionReceipt)); });
+            if (!actions.length) {
+              var ra = document.createElement('tr');
+              var da = document.createElement('td');
+              da.colSpan = 6;
+              da.textContent = 'No action requests recorded.';
+              ra.appendChild(da);
+              ab.appendChild(ra);
+            }
+          }
+        }
+        var eb = $('events-tbody'); L.clear(eb);
+        if (events) {
+          $('tabcount-events').textContent = events.length; setBadge('tabbadge-events', rec);
+          events.slice().reverse().forEach(function (e) { eb.appendChild(L.eventRow(document, e, state, inspectReceipt)); });
+          if (!events.length) { var r2 = document.createElement('tr'); var d2 = document.createElement('td'); d2.colSpan = 5; d2.textContent = 'No ledger blocks yet.'; r2.appendChild(d2); eb.appendChild(r2); }
+        }
+      }
+
+      async function syncData() {
+        if (state.mode === 'synthetic') { paint(L.DEMO.health, L.DEMO.sensors, L.DEMO.incidents, L.DEMO.events); return; }
+        var btn = $('refresh-btn'); btn.disabled = true;
+        try {
+          var h = await L.api(fetch, '/api/ghostbridge/health', token);
+          if (h.status === 401) { state.fetchOk = false; banner('auth', 'Operator token required or invalid. Enter it in the header. It is kept in memory only.'); paint(null, null, null, null); return; }
+          if (!h.ok) throw new Error('health ' + h.status);
+          var s = await L.api(fetch, '/api/ghostbridge/sensors', token);
+          var i = await L.api(fetch, '/api/ghostbridge/incidents', token);
+          var e = await L.api(fetch, '/api/ghostbridge/events?limit=25', token);
+          var a = await L.api(fetch, '/api/ghostbridge/actions', token);
+          var al = await L.api(fetch, '/api/ghostbridge/actions/allowlist', token);
+          if ([s, i, e].some(function (x) { return x.status === 401; })) { state.fetchOk = false; banner('auth', 'Operator token required or invalid. Enter it in the header. It is kept in memory only.'); paint(null, null, null, null); return; }
+          if (![s, i, e].every(function (x) { return x.ok; })) throw new Error('partial read');
+          state.fetchOk = true; state.lastOkAt = Date.now();
+          state.haConnected = !!(h.data.ha_connection && h.data.ha_connection.connected);
+          banner(state.haConnected ? '' : 'offline', state.haConnected ? '' : 'Home Assistant is not reachable from the private service. Sensor values below are the last known, not live.');
+          paint(h.data, s.data, i.data, e.data, a && a.ok ? a.data : [], al && al.ok ? al.data : null);
+        } catch (err) {
+          state.fetchOk = false;
+          banner('offline', 'Private service unreachable. Nothing below is live.');
+          paint(null, null, null, null);
+        } finally { btn.disabled = false; }
+      }
+
+      async function inspect(path, title) {
+        try {
+          var r = await L.api(fetch, path, token);
+          if (r.ok) showModal(title, r.data); else showModal(title, { error: 'HTTP ' + r.status });
+        } catch (err) { showModal(title, { error: 'unreachable' }); }
+      }
+      function inspectEvidence(id) { inspect('/api/ghostbridge/evidence/' + encodeURIComponent(id), 'Evidence proof: ' + id); }
+      function inspectReceipt(hash) { inspect('/api/ghostbridge/receipts/' + encodeURIComponent(hash), 'Block receipt: ' + hash.slice(0, 16)); }
+
+      function inspectActionReceipt(reqId) {
+        inspect('/api/ghostbridge/actions/' + encodeURIComponent(reqId), 'Actuator Action Request: ' + reqId);
+      }
+      var reqBtn = $('request-action-btn');
+      if (reqBtn) {
+        reqBtn.addEventListener('click', async function () {
+          var ent = ($('action-entity-input').value || '').trim();
+          var act = $('action-select').value;
+          reqBtn.disabled = true;
+          try {
+            var res = await fetch('/api/ghostbridge/actions/light/requests', {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, L.authHeaders(token)),
+              credentials: 'same-origin',
+              body: JSON.stringify({ entity_id: ent, action: act, requestor: 'live_lab_console', ttl_seconds: 120 })
+            });
+            var data = await res.json();
+            if (res.ok) {
+              showModal('Action Request Created (Pending Owner Approval)', data);
+              syncData();
+            } else {
+              showModal('Request Rejected (HTTP ' + res.status + ')', data);
+            }
+          } catch (err) {
+            showModal('Request Error', { error: String(err) });
+          } finally {
+            reqBtn.disabled = false;
+          }
+        });
+      }
+      $('token-input').addEventListener('change', function (e) { token = e.target.value; syncData(); });
+      $('refresh-btn').addEventListener('click', syncData);
+      $('demo-btn').addEventListener('click', function () {
+        state.mode = state.mode === 'synthetic' ? 'live' : 'synthetic';
+        $('demo-btn').textContent = state.mode === 'synthetic' ? 'Back to live' : 'Synthetic demo';
+        if (state.mode === 'synthetic') { state.fetchOk = true; state.lastOkAt = Date.now(); state.haConnected = true; banner('synthetic', 'SYNTHETIC DEMO. Invented data, not from any home or device.'); }
+        else { banner('', ''); }
+        syncData();
+      });
+      if (/[?&]demo=1\b/.test(location.search)) $('demo-btn').click(); else syncData();
+      setInterval(function () { if (state.mode === 'live') syncData(); }, 10000);
+    }());
+  </script>
+</body>
+</html>
+
+
