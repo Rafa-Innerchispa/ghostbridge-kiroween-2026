@@ -1,0 +1,24 @@
+{
+  "_note": "Saved verbatim from a real call to the ghostbridge-evidence MCP tool check_timing, made by Kiro on 2026-12-01 with delay_seconds=301, hold_seconds=119.",
+  "cases": [],
+  "config": {"delay_seconds": 301, "hold_seconds": 119},
+  "decision": {
+    "case_formed": false,
+    "failed_conditions": [
+      "the door opened 301 s after the denial; the window is 300 s (1 s too late)",
+      "the door was held 119 s; the threshold is 120 s (1 s short)"
+    ]
+  },
+  "event_count": 3,
+  "integrity": {
+    "checked": 3,
+    "head": "8fc823803e0e964078e0511e23edd5537865484624a8d2153b49303cc90e6df9",
+    "valid": true
+  },
+  "mode": "LOCAL_SYNTHETIC",
+  "row_hashes": [
+    "4a6a5805ffb0251d0e47c3abcc3cc4ca80964d303f3255194cf1444d16d53d4a",
+    "edca35aab6fea0e76aad3715a708daf75cdac2a8298d5ff0eebc3525209e23d9",
+    "8fc823803e0e964078e0511e23edd5537865484624a8d2153b49303cc90e6df9"
+  ]
+}
