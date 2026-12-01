@@ -61,8 +61,8 @@ html, css, javascript, web-crypto, python, sqlite, kiro, mcp, github-pages
 
 ---
 
-## Category: Resurrection
-GhostBridge resurrects legacy building-security signals (relay contacts, card-reader decisions, camera status) without replacing the hardware: it normalizes them into one event contract, seals them in a SHA-256 chain, and correlates them into explained incidents that anyone can verify.
+## Category: Frankenstein
+GhostBridge stitches incompatible legacy building-security signals (relay contacts, card-reader decisions, camera status) together without replacing the hardware: it normalizes them into one event contract, seals them in a SHA-256 chain, and correlates them into explained incidents that anyone can verify.
 
 ## Best Startup Project (owner to complete; only confirmed facts)
 - Company: InnerChispa LLC. Contact: info@innerchispa.us. Product site: https://ghostbridge.innerchispa.us/

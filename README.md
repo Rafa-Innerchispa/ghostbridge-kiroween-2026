@@ -3,8 +3,8 @@
 
 GhostBridge turns **synthetic** signals from different generations of building
 systems into explainable incidents and inspectable evidence. A local-first
-**Resurrection**-category project for Kiroween 2026 by InnerChispa LLC: legacy relays, card
-readers and cameras (simulated with synthetic data), brought back as one explained, verifiable incident.
+**Frankenstein**-category project for Kiroween 2026 by InnerChispa LLC: incompatible legacy relays, card
+readers and cameras (simulated with synthetic data), stitched together as one explained, verifiable incident.
 
 **Status (end of November 2026):** the public lab, the Control Room, the Incident Time Machine, the Evidence Trust Lab,
 sealed receipts, bring-your-own-log import and the independent verifier are merged and published. The public site runs

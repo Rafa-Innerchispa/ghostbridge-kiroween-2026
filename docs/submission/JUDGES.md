@@ -5,7 +5,7 @@
 *(The "five signals" are the five events of the Night Watch scenario: door held open, long presence, camera offline, door closed, access granted. The building shows four sources; each boundary challenge records three events.)*
 
 Live demo: https://ghostbridge.innerchispa.us/ (runs entirely in your browser; nothing to install; nothing you type leaves the page)
-Source: https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026 (MIT) · Category: **Resurrection**
+Source: https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026 (MIT) · Category: **Frankenstein**
 
 ---
 
