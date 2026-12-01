@@ -132,3 +132,30 @@ test('demo data is invented and marked', () => {
 });
 
 
+
+test('ledger hashes are keyboard-operable buttons, and unsafe hashes get none', () => {
+  const doc = fakeDoc();
+  let opened = null;
+  const row = L.eventRow(doc, { seq: 3, event_id: 'e', hash: 'a'.repeat(64), previous: '0'.repeat(64) }, fresh, (h) => { opened = h; });
+  const btn = flat(row).find((n) => n.tag === 'button');
+  assert.ok(btn, 'a real button, not a clickable cell');
+  assert.equal(btn.attrs.type, 'button');
+  assert.match(btn.attrs['aria-label'], /block 3/);
+  btn.listeners.click();
+  assert.equal(opened, 'a'.repeat(64));
+  const bad = L.eventRow(doc, { seq: 4, event_id: 'e', hash: '"><x>', previous: 'p' }, fresh, () => { throw new Error('must not run'); });
+  assert.equal(flat(bad).filter((n) => n.tag === 'button').length, 0);
+});
+
+test('page source: tabs, dialog, Escape and the synthetic action guard', () => {
+  assert.match(html, /role="tablist"/);
+  assert.equal((html.match(/role="tab"/g) || []).length, (html.match(/class="tab-btn/g) || []).length);
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="modal-title"/);
+  assert.match(html, /aria-label="Close inspector"/);
+  assert.match(html, /e\.key === 'Escape'/);
+  assert.match(html, /ArrowRight/);
+  assert.match(html, /focus-visible/);
+  const guard = html.indexOf("state.mode === 'synthetic') { showModal('Synthetic demo'");
+  const post = html.indexOf("fetch('/api/ghostbridge/actions/light/requests'");
+  assert.ok(guard > 0 && post > 0 && guard < post, 'the synthetic guard runs before any request is sent');
+});

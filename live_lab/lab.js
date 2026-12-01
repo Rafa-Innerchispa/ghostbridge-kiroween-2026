@@ -108,9 +108,15 @@
     var id = e.event_id || (e.payload && e.payload.event && e.payload.event.id) || 'event';
     tr.appendChild(cell(doc, '#' + e.seq, 'cell-id'));
     tr.appendChild(cell(doc, id));
-    var h = make(doc, 'td', 'hash-cell', shortHash(e.hash));
+    var h = make(doc, 'td', 'hash-cell');
     h.setAttribute('title', String(e.hash || ''));
-    if (hasHex(e.hash)) h.addEventListener('click', function () { onReceipt(e.hash); });
+    if (hasHex(e.hash)) {
+      var hb = make(doc, 'button', 'hash-btn', shortHash(e.hash));
+      hb.setAttribute('type', 'button');
+      hb.setAttribute('aria-label', 'Open receipt for block ' + e.seq);
+      hb.addEventListener('click', function () { onReceipt(e.hash); });
+      h.appendChild(hb);
+    } else { h.textContent = shortHash(e.hash); }
     tr.appendChild(h);
     var p = make(doc, 'td', 'hash-cell', shortHash(e.prev_hash || e.previous));
     p.setAttribute('title', String(e.prev_hash || e.previous || ''));

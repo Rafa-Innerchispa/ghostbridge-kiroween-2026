@@ -60,3 +60,30 @@ python -m ghostbridge.homelab --config <private folder>/homelab.json verify
 ```
 
 Backups and restore: see `GHOSTBRIDGE_BACKUP_RECOVERY.md`. Safety limits: see `GHOSTBRIDGE_HA_SECURITY_POLICY.md`.
+
+## Reaching the service from a workstation (SSH tunnel)
+
+The service listens on the server's loopback only, so a workstation reaches it through an SSH tunnel, never through an open port.
+
+1. On the workstation, create a key used only for this: `ssh-keygen -t ed25519 -f ~/.ssh/gb_tunnel_ed25519 -C ghostbridge-tunnel`.
+2. On the server, add the **public** key to `~/.ssh/authorized_keys` with these restrictions, so the key can forward one port and nothing else (no shell, no other forwarding):
+
+   ```
+   restrict,port-forwarding,permitopen="127.0.0.1:8770" ssh-ed25519 AAAA... ghostbridge-tunnel
+   ```
+
+3. Open the tunnel and leave it running:
+
+   ```
+   ssh -i ~/.ssh/gb_tunnel_ed25519 -N -L 127.0.0.1:8770:127.0.0.1:8770 -o ExitOnForwardFailure=yes <user>@<server>
+   ```
+
+4. Browse `http://127.0.0.1:8770/live-lab`, or run the read-only probe. The probe takes the operator token from the environment and never prints it:
+
+   ```
+   GB_OPERATOR_TOKEN=<operator token> node tools/live_lab_e2e.mjs
+   ```
+
+The probe sends no light request and approves nothing. It checks that unauthenticated and URL-token requests are refused, that the operator token cannot approve or reject,
+that the ledger verifies, and that every zone is LIVE with a valid timestamp. It exits 3 (blocked), not 0, when the tunnel or the token is missing.
+The Home Assistant token stays on the server. Workstations never hold it.

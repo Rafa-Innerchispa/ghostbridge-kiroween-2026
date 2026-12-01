@@ -31,7 +31,7 @@ writeFileSync(csv, ['entity_id,state,last_changed',
   'binary_sensor.qa_door,off,2026-01-10T00:00:00Z', 'binary_sensor.qa_door,on,2026-01-10T03:00:00Z', 'binary_sensor.qa_door,off,2026-01-10T03:10:00Z',
   'binary_sensor.qa_motion,off,2026-01-10T00:00:00Z', 'binary_sensor.qa_motion,on,2026-01-10T01:00:00Z', 'binary_sensor.qa_motion,off,2026-01-10T01:00:09Z'].join('\n'));
 const env = {...process.env, GHOSTBRIDGE_HOME_CONFIG: cfgPath, GHOSTBRIDGE_OPERATOR_TOKEN: TOKEN, GHOSTBRIDGE_HA_URL: '', GHOSTBRIDGE_HA_TOKEN: ''};
-const pyBin = process.env.PYTHON || 'python3';
+const pyBin = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const imp = spawnSync(pyBin, ['-m', 'ghostbridge.homelab', 'import', csv], {cwd: ROOT, env, encoding: 'utf8'});
 if (imp.status !== 0) { console.error(imp.stdout, imp.stderr); process.exit(2); }
 const server = spawn(pyBin, ['-m', 'ghostbridge.homelab', 'service', '--port', String(PORT)], {cwd: ROOT, env, stdio: 'ignore'});
@@ -59,8 +59,8 @@ try {
     check('L1.7 hostile markup in a sensor name renders as text', (await b.eval(`document.querySelectorAll('.sensor-name b').length`)) === 0 && (await b.eval(`[...document.querySelectorAll('.sensor-name')].some(e=>e.textContent==='<b>QA motion</b>')`)));
     check('L1.8 the token is not in the URL or storage', await b.eval(`!location.href.includes(${JSON.stringify(TOKEN)}) && localStorage.length===0 && sessionStorage.length===0`));
     await b.shot(path.join(OUT, '2-token-ha-offline-1440.png'));
-    if (await b.count('.hash-cell') > 0) {
-      await b.click('.hash-cell');
+    if (await b.count('.hash-btn') > 0) {
+      await b.click('.hash-btn');
       await b.waitFor(`${G('evidence-modal')}.classList.contains('open')`, 'receipt modal');
       check('L1.9 a ledger hash opens its receipt', /event_ledger_receipt|VERIFIED/.test(await b.text('#modal-content')));
       await b.click('#modal-close-btn');
@@ -82,6 +82,37 @@ try {
     check('L2.1 no horizontal overflow at 390 px', o.scrollW <= o.clientW + 1 && o.bad.length === 0, JSON.stringify(o));
     check('L2.2 badges stay inside their cards', await b.eval(`[...document.querySelectorAll('.sensor-item')].every(c=>[...c.querySelectorAll('.badge-source')].every(x=>x.getBoundingClientRect().right<=c.getBoundingClientRect().right+1))`));
     await b.shot(path.join(OUT, '4-demo-mobile-390.png'));
+  });
+
+  await withBrowser(rec, 'L3 tablet 768 and keyboard', async b => {
+    await b.viewport(768, 1024, true);
+    await b.goto(origin + '/live-lab?demo=1', `document.querySelectorAll('.sensor-item').length===3`);
+    const o = await b.overflow();
+    check('L3.1 no horizontal overflow at 768 px', o.scrollW <= o.clientW + 1 && o.bad.length === 0, JSON.stringify(o));
+    await b.shot(path.join(OUT, '5-demo-tablet-768.png'));
+    await b.viewport(1440, 900);
+    await b.goto(origin + '/live-lab?demo=1', `document.querySelectorAll('.sensor-item').length===3`);
+    check('L3.2 tabs expose roles and exactly one is selected', await b.eval(`document.querySelectorAll('[role=tab]').length===5 && document.querySelectorAll('[role=tab][aria-selected=true]').length===1`));
+    await b.eval(`document.querySelector('.tab-btn.active').focus()`);
+    await b.key('ArrowRight', 'ArrowRight', 39);
+    await sleep(200);
+    check('L3.3 ArrowRight moves to the next tab and shows its panel', await b.eval(`document.activeElement.getAttribute('data-tab')==='tab-incidents' && document.getElementById('tab-incidents').classList.contains('active') && document.activeElement.getAttribute('aria-selected')==='true'`));
+    check('L3.4 focused controls have a visible outline', await b.eval(`(()=>{const e=document.activeElement;const o=getComputedStyle(e).outlineStyle;return o!=='none'})()`));
+    await b.click('[data-tab="tab-events"]');
+    await b.waitFor(`document.querySelectorAll('#events-tbody .hash-btn').length>0`, 'hash buttons');
+    await b.eval(`document.querySelector('#events-tbody .hash-btn').focus()`);
+    await b.key('Enter', 'Enter', 13, '\r');
+    await b.waitFor(`document.getElementById('evidence-modal').classList.contains('open')`, 'modal opens from the keyboard');
+    check('L3.5 focus moves into the dialog', await b.eval(`document.activeElement.id==='modal-close-btn'`));
+    await b.key('Escape', 'Escape', 27);
+    await sleep(200);
+    check('L3.6 Escape closes the dialog and returns focus to the hash button', await b.eval(`!document.getElementById('evidence-modal').classList.contains('open') && document.activeElement.classList.contains('hash-btn')`));
+    await b.click('[data-tab="tab-actions"]');
+    await b.eval(`document.getElementById('action-entity-input').value='demo.light'`);
+    await b.click('#request-action-btn');
+    await b.waitFor(`document.getElementById('evidence-modal').classList.contains('open')`, 'guard modal');
+    check('L3.7 in the synthetic demo a light request is refused locally', /No request was sent/.test(await b.text('#modal-content')));
+    check('L3.8 no console errors', (await b.drainErrors()).length === 0);
   });
 } finally {
   server.kill();
