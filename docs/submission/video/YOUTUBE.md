@@ -21,7 +21,7 @@ Devpost: https://devpost.com/software/ghostbridge-old-signals-new-instincts
 Contact: info@innerchispa.us
 
 Built-in scenarios use synthetic data. GhostBridge does not control doors, cameras or people.
-Category: Resurrection. #Kiroween #Kiro
+Category: Frankenstein. #Kiroween #Kiro
 
 ## Tags
 
