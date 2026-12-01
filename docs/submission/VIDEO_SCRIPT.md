@@ -1,7 +1,8 @@
 # Demo video: final script, storyboard and recording plan
 
-Status: **script, shot list, captions and rehearsal data are ready. The video is not recorded yet.** Recording needs the owner's voice and screen
-(no ffmpeg or editor is installed on the build machine, so Kiro cannot render an MP4). Target **2:45**, hard limit 3:00. English narration and English captions.
+Status (1 Dec 2026): **a complete 2:28 MP4 is built** by `tools/video/capture.mjs` (real screens and real command output) and `tools/video/build.py`.
+Narration is the offline Windows voice (Microsoft Zira), not a human voice; the owner may re-record it over the same cut. Output: `artifacts/video/ghostbridge-kiroween-2026.mp4` (git-ignored, ~30 MB, 1080p30, H.264 + AAC).
+Captions: `docs/submission/video/ghostbridge-demo.en.srt` (regenerated from the real narration timings). Not uploaded to YouTube yet.
 
 Footage is real and nothing is mocked: the public app, a real terminal and the real Kiro IDE. No stock footage, no unlicensed music.
 
