@@ -103,6 +103,12 @@ class HAClient:
         return [{"entity_id": s["entity_id"], "state": s["state"], "last_changed": s["last_changed"]}
                 for s in states if s.get("entity_id") in wanted]
 
+    # Task 2b: current state of a single entity (read only)
+    def state(self, entity_id):
+        if str(entity_id).startswith(EXCLUDED_PREFIXES):
+            raise SafetyError(f"{entity_id!r} has an excluded prefix")
+        return self._request("GET", f"/api/states/{entity_id}") or {}
+
     # Task 3: history of the configured zones, shaped like the CSV the importer reads (read only)
     def history(self, entities, start_iso, end_iso=None):
         wanted = [e for e in entities if not e.startswith(EXCLUDED_PREFIXES)]
