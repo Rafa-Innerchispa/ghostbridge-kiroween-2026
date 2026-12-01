@@ -18,6 +18,7 @@ import hmac
 import json
 import os
 import secrets
+import contextlib
 import sqlite3
 import threading
 import time
@@ -105,6 +106,17 @@ class ActionStore:
         self._lock = threading.Lock()
         self._init_db()
 
+    @contextlib.contextmanager
+    def _conn(self):
+        """Commit on success, roll back on error, and always close. `with sqlite3.connect()` alone never closes the file,
+        which leaks one handle per call and blocks deleting the database on Windows."""
+        conn = self._get_conn()
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
     def _get_conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self._path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
@@ -113,7 +125,7 @@ class ActionStore:
         return conn
 
     def _init_db(self) -> None:
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS action_requests (
@@ -162,7 +174,7 @@ class ActionStore:
         now_iso = now_dt.isoformat()
         cutoff_iso = (now_dt - datetime.timedelta(seconds=EXECUTING_STALE_SECONDS)).isoformat()
         reconciled = 0
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             rows = conn.execute(
                 """
                 SELECT * FROM action_requests
@@ -246,7 +258,7 @@ class ActionStore:
         corr_id = (correlation_id or "").strip() or f"GB-ACT-{secrets.token_hex(4)}"
         req_actor = (requestor or "").strip() or "operator"
 
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             self._expire_stale_pending(conn, now_iso)
 
             # Idempotent replay check for matching active pending request
@@ -328,7 +340,7 @@ class ActionStore:
     def list_requests(self, limit: int = 50) -> List[Dict[str, Any]]:
         """Lists requests, automatically expiring stale pending ones."""
         now_iso = _now_iso()
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             self._expire_stale_pending(conn, now_iso)
             conn.commit()
             rows = conn.execute(
@@ -339,7 +351,7 @@ class ActionStore:
 
     def get_request(self, request_id: str) -> Optional[Dict[str, Any]]:
         now_iso = _now_iso()
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             self._expire_stale_pending(conn, now_iso)
             conn.commit()
             row = conn.execute("SELECT * FROM action_requests WHERE request_id = ?", (request_id,)).fetchone()
@@ -360,7 +372,7 @@ class ActionStore:
         now_iso = _now_iso()
         allowed = {str(x).strip() for x in (allowed_lights or []) if str(x).strip().startswith("light.")}
 
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             self._expire_stale_pending(conn, now_iso)
             row = conn.execute("SELECT * FROM action_requests WHERE request_id = ?", (request_id,)).fetchone()
             if not row:
@@ -490,7 +502,7 @@ class ActionStore:
         receipt_payload["receipt_hash"] = receipt_hash
         canonical_json = json.dumps(receipt_payload, sort_keys=True, separators=(",", ":"))
 
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             conn.execute(
                 """
                 UPDATE action_requests
@@ -515,7 +527,7 @@ class ActionStore:
     def reject_request(self, request_id: str, approver: str, reason: str = "") -> Dict[str, Any]:
         """Atomically rejects a pending request and records a verifiable SHA-256 rejection receipt."""
         now_iso = _now_iso()
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             self._expire_stale_pending(conn, now_iso)
             cur = conn.execute(
                 """
@@ -551,7 +563,7 @@ class ActionStore:
         receipt_payload["receipt_hash"] = receipt_hash
         canonical_json = json.dumps(receipt_payload, sort_keys=True, separators=(",", ":"))
 
-        with self._lock, self._get_conn() as conn:
+        with self._lock, self._conn() as conn:
             conn.execute(
                 "UPDATE action_requests SET receipt_hash = ?, receipt_json = ? WHERE request_id = ?",
                 (receipt_hash, canonical_json, request_id),

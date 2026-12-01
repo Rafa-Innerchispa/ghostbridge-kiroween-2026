@@ -6,6 +6,7 @@
 
 import concurrent.futures
 import os
+import contextlib
 import sqlite3
 import tempfile
 import threading
@@ -224,7 +225,7 @@ class ActionStoreCoreTests(unittest.TestCase):
             ttl_seconds=5,
             allowed_lights={self.allowed_light},
         )
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with contextlib.closing(sqlite3.connect(str(self.db_path))) as conn, conn:
             conn.execute(
                 "UPDATE action_requests SET expires_at = ? WHERE request_id = ?",
                 ("2020-01-01T00:00:00+00:00", req["request_id"]),
@@ -303,7 +304,7 @@ class ActionStoreCoreTests(unittest.TestCase):
             requestor="operator",
             allowed_lights={self.allowed_light},
         )
-        with sqlite3.connect(str(self.db_path)) as conn:
+        with contextlib.closing(sqlite3.connect(str(self.db_path))) as conn, conn:
             conn.execute(
                 "UPDATE action_requests SET status = 'EXECUTING', resolved_at = ? WHERE request_id = ?",
                 ("2020-01-01T00:00:00+00:00", req2["request_id"]),
