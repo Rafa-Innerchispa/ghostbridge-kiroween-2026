@@ -150,7 +150,7 @@ export function mountControlRoom({doc = document, bridge, reducedMotion = false}
 
   function paintRules(rows, cases) {
     const f = liveForecast();
-    let gap = null, hold = null, label = 'RECORDED', verdict = 'Forge an incident or run a scenario to see the rule at work.';
+    let gap = null, hold = null, label = 'RECORDED', verdict = 'Test the rules or investigate a sample incident to see how correlation thresholds work.';
     if (f) {
       gap = f.delaySeconds; hold = f.holdSeconds; label = 'FORECAST'; verdict = evaluateForge(f).explanation + ' Press Run investigation to verify with real hashes.';
     } else {
@@ -264,7 +264,7 @@ export function mountControlRoom({doc = document, bridge, reducedMotion = false}
     const ba = $('cr-ba'), b = $('cr-ba-toggle');
     ba.setAttribute('data-joined', String(state.joined));
     b.setAttribute('aria-pressed', String(state.joined));
-    b.textContent = state.joined ? 'Show the separate alarms' : 'Connect the signals';
+    b.textContent = state.joined ? 'Show separate raw alarms' : 'Compare raw alarms vs correlated case';
   }
 
   // ---------- refresh ----------

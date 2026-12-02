@@ -47,47 +47,59 @@ button:focus-visible,a:focus-visible,[role="tab"]:focus-visible,input:focus-visi
 .cr-ev-item:not(:last-child)::after{content:'';position:absolute;left:21px;top:100%;width:2px;height:8px;pointer-events:none;background:linear-gradient(var(--lime),var(--teal));opacity:.9;transform-origin:50% 0}
 
 /* ================= vivid moment 1: How it works ================= */
-/* Text colours are re-pointed to light tokens. Brightest field colour is #0a6b7d (white 5.6:1, #e4f4f6 5.0:1). */
-#how.band-light{--text:#f3fbfc;--text-muted:#e4f4f6;--accent:#8ff5e4;--border:rgb(255 255 255 / .18);--border-strong:rgb(255 255 255 / .32);--focus:#fff;color-scheme:dark;
+/* Text colours are re-pointed to light tokens. Sober dark-slate CreatorCore surface (white >11:1, #d8e5ea >9:1). */
+#how.band-light{--text:#f0f5f8;--text-muted:#cbd8df;--accent:#68d3cd;--border:rgb(255 255 255 / .14);--border-strong:rgb(255 255 255 / .26);--focus:#fff;color-scheme:dark;
  position:relative;overflow:hidden;isolation:isolate;color:var(--text);
- background:radial-gradient(52% 76% at 6% 0,#0a6b7d 0%,transparent 66%),radial-gradient(46% 62% at 100% 100%,rgb(255 127 110 / .5) 0%,transparent 66%),radial-gradient(54% 70% at 56% 125%,rgb(20 184 166 / .4) 0%,transparent 70%),linear-gradient(135deg,#04242c,#06363f 55%,#084a55)}
-#how::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--grain);opacity:.9}
-#how .steps li{padding:clamp(22px,2.6vw,36px);background:rgb(2 20 25 / .34);border:0;border-radius:12px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 0 0 0 1px rgb(255 255 255 / .06),0 18px 40px -18px rgb(0 0 0 / .55);position:relative}
-#how .steps li+li{padding:clamp(22px,2.6vw,36px);border-left:0}
-#how .step-n{font-size:15px;color:var(--lime)}
-#how .steps h3{font-size:clamp(24px,2.4vw,32px)}
-#how .steps p{max-width:32ch}
+ background:radial-gradient(56% 70% at 8% 0,rgb(26 101 112 / .42) 0%,transparent 65%),radial-gradient(44% 58% at 96% 100%,rgb(20 68 82 / .36) 0%,transparent 68%),linear-gradient(150deg,#091118,#0e1b24 55%,#112430)}
+#how::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--grain);opacity:.7}
+#how .steps li{padding:clamp(22px,2.6vw,34px);background:rgb(11 19 26 / .72);border:1px solid rgb(255 255 255 / .10);border-radius:10px;box-shadow:0 16px 36px -18px rgb(0 0 0 / .6);position:relative}
+#how .steps li+li{padding:clamp(22px,2.6vw,34px);border-left:1px solid rgb(255 255 255 / .10)}
+#how .step-n{font-size:14px;color:var(--accent)}
+#how .steps h3{font-size:clamp(22px,2.2vw,30px)}
+#how .steps p{max-width:34ch}
 #how .arrow-link{color:#fff}
 
 /* ================= vivid moment 2: Product vision ================= */
 .vision{overflow-x:clip;--vtop:clamp(56px,7vw,112px)}
-/* background-color: the brightest colour of the field drawn by ::before (worst case for white text, 5.6:1). It is hidden under
-   the full-bleed field, and it is what contrast checks and a browser without the pseudo-element see. */
-.vision-hero{position:relative;isolation:isolate;padding-bottom:clamp(120px,14vw,200px);color:var(--text);background-color:#0a6b7d;
- --text:#f3fbfc;--text-muted:#e4f4f6;--accent:#8ff5e4;--border:rgb(255 255 255 / .2);--border-strong:rgb(255 255 255 / .34);--focus:#fff}
+.vision-hero{position:relative;isolation:isolate;padding-bottom:clamp(120px,14vw,200px);color:var(--text);background-color:#0e1b24;
+ --text:#f0f5f8;--text-muted:#cbd8df;--accent:#68d3cd;--border:rgb(255 255 255 / .16);--border-strong:rgb(255 255 255 / .30);--focus:#fff}
 .vision-hero::before{content:'';position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:calc(-1 * var(--vtop));bottom:0;pointer-events:none;
- background:var(--grain),radial-gradient(46% 70% at 90% 0,rgb(255 127 110 / .46),transparent 68%),radial-gradient(54% 80% at 0 20%,#0a6b7d,transparent 66%),radial-gradient(60% 60% at 60% 110%,rgb(34 211 238 / .32),transparent 70%),linear-gradient(160deg,#061a2c,#073a4b 58%,#07505b)}
-.vision-hero .vision-flag{color:#fff;border-color:rgb(255 255 255 / .5)}
+ background:var(--grain),radial-gradient(48% 66% at 88% 0,rgb(26 101 112 / .32),transparent 68%),radial-gradient(54% 76% at 6% 24%,rgb(18 68 80 / .44),transparent 66%),linear-gradient(160deg,#091017,#0d1b24 58%,#102530)}
+.vision-hero .vision-flag{color:#fff;border-color:rgb(255 255 255 / .36);background:rgb(255 255 255 / .06)}
 .vision-hero .vision-bar>span:last-child,.vision-hero .vision-head p{color:var(--text)}
 .vision-hero .eyebrow{color:var(--text-muted)}
-.vision-hero .vision-head h2{max-width:16em}
+.vision-hero .vision-head h2{max-width:17em}
 .vision .vision-stage{position:relative;z-index:1;margin-top:calc(-1 * clamp(72px,8vw,120px));padding-top:0}
 .vision figure{background:var(--grain),linear-gradient(180deg,#fff,var(--card))}
 .v-outcomes li{background:none}
 .v-cta{position:relative}
 
 /* ================= footer ================= */
-footer.foot{background:radial-gradient(60% 50% at 0 100%,rgb(34 211 238 / .10),transparent 70%),radial-gradient(40% 40% at 100% 0,rgb(255 127 110 / .07),transparent 70%),var(--ink-950)}
+footer.foot{background:radial-gradient(60% 50% at 0 100%,rgb(45 212 191 / .07),transparent 70%),var(--ink-950)}
 
-/* ================= primary actions: layered fill + gradient border ================= */
+/* ================= hero 4-step story pipeline + sober CreatorCore CTAs ================= */
+.cr-pipeline{list-style:none;margin:0 0 20px;padding:9px 12px;display:flex;flex-wrap:nowrap;align-items:center;gap:6px 7px;width:fit-content;max-width:100%;background:rgb(13 22 29 / .88);border:1px solid rgb(104 211 205 / .24);border-radius:8px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .06)}
+.cr-pipeline li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font:500 12px/1.25 'DM Sans',sans-serif;color:#e6eff3}
+.cr-pipeline li b{font:600 10.5px/1 var(--mono);color:#7fe0da;padding:3px 5px;border-radius:4px;background:rgb(104 211 205 / .12);border:1px solid rgb(104 211 205 / .26)}
+.cr-pipeline .cr-pipe-sep{color:#6f8892;font-size:12px}
+@media(max-width:1100px){.cr-pipeline{flex-wrap:wrap}}
+.cr-cta-links{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:2px}
+.cr-cta .cr-cta-links .text-link{grid-column:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:#d8e6ea;font:600 14px 'DM Sans',sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cr-cta .cr-cta-links .text-link:hover{color:#fff;text-decoration-thickness:2px}
 .cr-cta .primary,.v-cta .primary,.scenario-bar .primary,#forge-run{
- border:2px solid transparent;
- background:linear-gradient(180deg,#217a88,#1b6370) padding-box,conic-gradient(from var(--ang),#22d3ee,#b6f36a,#2dd4bf,#7dd3fc,#22d3ee) border-box;
- color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),0 12px 26px -12px rgb(34 211 238 / .6)}
+ border:1px solid #48b8be;
+ background:linear-gradient(180deg,#1f6f79,#175760);
+ color:#fff;border-radius:6px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 10px 24px -12px rgb(0 0 0 / .7)}
 .cr-cta .primary:hover,.v-cta .primary:hover,.scenario-bar .primary:hover,#forge-run:hover{
- background:linear-gradient(180deg,#1b6370,#165562) padding-box,conic-gradient(from var(--ang),#22d3ee,#b6f36a,#2dd4bf,#7dd3fc,#22d3ee) border-box;
- border-color:transparent;box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),0 16px 34px -10px rgb(34 211 238 / .75)}
-.cr-cta .secondary{box-shadow:inset 0 1px 0 rgb(255 255 255 / .08)}
+ background:linear-gradient(180deg,#247e89,#1a636d);
+ border-color:#74d6db;box-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 14px 28px -12px rgb(0 0 0 / .8)}
+.cr-cta .secondary{border-radius:6px;border-color:rgb(232 237 240 / .34);background:rgb(12 19 24 / .78);box-shadow:inset 0 1px 0 rgb(255 255 255 / .06)}
+.cr-cta .secondary:hover{border-color:rgb(232 237 240 / .62);background:rgb(22 33 40 / .9)}
+@media(max-width:760px){
+ .cr-pipeline{padding:10px 12px;gap:6px 8px;margin-bottom:16px}
+ .cr-pipeline li{font-size:12px}
+ .cr-cta-links{gap:4px 18px}
+}
 
 /* ================= hero depth layers (static equivalent) ================= */
 .cr-depth,.cr-floor{position:absolute;pointer-events:none}

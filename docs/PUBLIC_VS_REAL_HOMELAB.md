@@ -22,7 +22,7 @@ The public application runs genuine correlation rules, evidence hashing, inciden
 
 The optional private deployment reads **real Home Assistant sensor observations** into a local evidence system. Its FastAPI service is configured for localhost-only access, authenticated operator reads, and a separate owner-approval gate for allowlisted lights. No homeowner credential, house sensor ID, live data dump, network map or private SQLite database belongs in the public repository.
 
-As of the December 1 deployment report, Antigravity reported ten live HA sensor sources, an intact 120-block private SHA-256 evidence ledger and 15 successful read-only loopback E2E checks on the owner-controlled AMD server. That is evidence of the private deployment, **not proof that the public anonymous website has direct access to those sensors**. The separate Windows/Kiro-to-AMD tunnel check requires its own independently saved execution receipt. A physical light actuation must be authorized for a fresh, specific request by the owner and verified after execution before being described as performed.
+As of the December 1 deployment report, the owner-operated deployment check recorded ten live HA sensor sources, an intact 120-block private SHA-256 evidence ledger and 15 successful read-only loopback E2E checks on the owner-controlled local Linux server. That is evidence of the private deployment, **not proof that the public anonymous website has direct access to those sensors**. The separate Windows-to-server tunnel check requires its own independently saved execution receipt. A physical light actuation must be authorized for a fresh, specific request by the owner and verified after execution before being described as performed.
 
 ## Source authenticity policy
 
