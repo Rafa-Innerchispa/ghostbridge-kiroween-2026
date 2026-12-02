@@ -73,6 +73,7 @@ jobs:
       - run: node --test tests/byo_view.test.mjs
       - run: node --test tests/receipt_view.test.mjs
       - run: node --test tests/motion.test.mjs
+      - run: node --test tests/editorial_reference_acceptance.test.mjs
       - run: node --check live_lab/lab.js
       - run: node --test tests/live_lab.test.mjs
       - uses: actions/configure-pages@v5

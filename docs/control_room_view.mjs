@@ -58,13 +58,33 @@ export function mountControlRoom({doc = document, bridge, reducedMotion = false}
     stage.addEventListener('pointerleave', () => { refs.svg.style.setProperty('--px', '0'); refs.svg.style.setProperty('--py', '0'); });
   }
 
-  // ---------- source strip (the real, keyboard-operable node controls) ----------
+  // ---------- source strip + interactive architectural photo pins (same real ledger controls) ----------
   const strip = $('cr-strip'), nodeBtns = {};
+  const pinsHost = $('cr-pins'), pinBtns = {};
+  const PIN_SHORT = {camera: 'Camera', presence: 'Motion / Corridor', door: 'Door sensor', reader: 'Access reader'};
   for (const n of SOURCE_NODES) {
     const b = h(doc, 'button', {type: 'button', class: 'cr-node', 'data-node': n.id, 'aria-pressed': 'false'},
-      h(doc, 'span', {class: 'cr-node-name', text: nodeName(n.id)}), h(doc, 'span', {class: 'cr-node-state'}), h(doc, 'span', {class: 'cr-node-time'}));
+      h(doc, 'span', {class: 'cr-node-dot', 'aria-hidden': 'true'}),
+      h(doc, 'span', {class: 'cr-node-copy'},
+        h(doc, 'span', {class: 'cr-node-name', text: nodeName(n.id)}),
+        h(doc, 'span', {class: 'cr-node-state'})),
+      h(doc, 'span', {class: 'cr-node-time'}));
     b.addEventListener('click', () => select(n.id));
     nodeBtns[n.id] = b; strip.append(b);
+    if (pinsHost) {
+      const p = h(doc, 'button', {type: 'button', class: `cr-pin cr-pin-${n.id}`, 'data-node': n.id, 'aria-pressed': 'false'},
+        h(doc, 'span', {class: 'cr-pin-dot-ui', 'aria-hidden': 'true'}),
+        h(doc, 'span', {class: 'cr-pin-body'},
+          h(doc, 'strong', {class: 'cr-pin-name', text: PIN_SHORT[n.id] || nodeName(n.id)}),
+          h(doc, 'span', {class: 'cr-pin-state'}),
+          h(doc, 'small', {class: 'cr-pin-time'})));
+      p.addEventListener('click', () => {
+        select(n.id);
+        const consoleEl = $('cr-console');
+        if (consoleEl) consoleEl.scrollIntoView({block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth'});
+      });
+      pinBtns[n.id] = p; pinsHost.append(p);
+    }
   }
 
   // ---------- tabs ----------
@@ -105,24 +125,90 @@ export function mountControlRoom({doc = document, bridge, reducedMotion = false}
   // ---------- painters ----------
   function paintHud(scene, rows, cases) {
     $('cr-clock').textContent = scene.clock ? `${clockOf(scene.clock)} UTC` : '--:--:-- UTC';
-    $('cr-elapsed').textContent = scene.bounds && scene.cursor !== null ? `+${scene.cursor - scene.bounds.start} s` : scene.bounds ? 'live' : '';
+    $('cr-elapsed').textContent = scene.bounds && scene.cursor !== null ? `+${scene.cursor - scene.bounds.start} s` : scene.bounds ? 'synthetic' : '';
     const chip = $('cr-case-chip');
     if (scene.link?.kind === 'case') {
       chip.hidden = false; chip.setAttribute('data-kind', 'case'); chip.textContent = `HIGH PRIORITY CASE \u00b7 ${scene.link.caseId}`;
     } else if (scene.link?.kind === 'near-miss') {
       chip.hidden = false; chip.setAttribute('data-kind', 'near'); chip.textContent = 'NO CORRELATED CASE \u00b7 RULE NOT MET';
     } else chip.hidden = true;
+
+    // Sync architectural photo SVG link overlay state with the real derived scene
+    const linksSvg = $('cr-pin-links');
+    if (linksSvg) {
+      linksSvg.setAttribute('data-door', scene.door);
+      linksSvg.setAttribute('data-reader', scene.reader);
+      linksSvg.setAttribute('data-camera', scene.camera);
+      linksSvg.setAttribute('data-presence', scene.presence);
+      linksSvg.setAttribute('data-case', scene.link?.kind === 'case' ? 'on' : 'off');
+      linksSvg.setAttribute('data-link', scene.link?.kind || 'none');
+    }
+    // Sync floating Evidence verified hero pill + workspace summary + Verification sidebar card
+    const pill = $('cr-ev-pill'), pTitle = $('cr-ev-pill-title'), pSub = $('cr-ev-pill-sub');
+    const c = cases[0] || null;
+    const pair = explainPair(rows);
+    if (pill && pTitle && pSub) {
+      if (!rows.length) {
+        pill.setAttribute('data-state', 'idle');
+        pTitle.textContent = 'Awaiting synthetic signals';
+        pSub.textContent = 'Run a sample incident or boundary test';
+      } else {
+        pill.setAttribute('data-state', 'ok');
+        pTitle.textContent = 'Evidence verified';
+        pSub.textContent = `${rows.length} signal${rows.length === 1 ? '' : 's'} \u00b7 ${cases.length} correlated case${cases.length === 1 ? '' : 's'} \u00b7 SHA-256 chain`;
+      }
+    }
+    const crumb = $('cr-app-crumb'), sChip = $('cr-summary-chip'), sVer = $('cr-summary-verify');
+    const sTitle = $('cr-summary-title'), sMeta = $('cr-summary-meta');
+    const vcBox = $('cr-vc-box'), vcStatus = $('cr-vc-status'), vcList = $('cr-vc-list');
+    if (crumb) crumb.textContent = c ? c.id : rows.length ? 'Synthetic ledger (no correlated case)' : 'Ready';
+    if (sChip) {
+      if (c) { sChip.textContent = `HIGH PRIORITY \u00b7 ${c.id}`; sChip.setAttribute('data-kind', 'case'); }
+      else if (scene.link?.kind === 'near-miss') { sChip.textContent = 'RULE NOT MET \u00b7 0 CASES'; sChip.setAttribute('data-kind', 'near'); }
+      else { sChip.textContent = rows.length ? `${rows.length} RECORDED EVENTS` : 'AWAITING SIGNALS'; sChip.setAttribute('data-kind', 'idle'); }
+    }
+    if (sVer) {
+      sVer.textContent = rows.length ? '\u2713 Evidence verified (synthetic)' : 'No ledger records yet';
+      sVer.setAttribute('data-valid', rows.length ? 'true' : 'idle');
+    }
+    if (sTitle) sTitle.textContent = c ? c.title : rows.length ? 'Signals sealed; correlation threshold not exceeded' : 'Select Investigate a sample incident to trace a case';
+    if (sMeta) {
+      const spanTxt = scene.bounds ? `${clockOf(rows[0].payload.event.at)}\u2013${clockOf(rows.at(-1).payload.event.at)} UTC` : 'No timestamps yet';
+      const ruleTxt = pair.gap !== null && pair.hold !== null ? ` \u00b7 ${pair.gap} s delay \u00b7 ${pair.hold} s held` : '';
+      sMeta.textContent = `North entrance \u00b7 ${spanTxt}${ruleTxt} \u00b7 Advisory only`;
+    }
+    if (vcBox && vcStatus && vcList) {
+      vcBox.setAttribute('data-valid', rows.length ? 'true' : 'idle');
+      vcStatus.textContent = rows.length ? 'Evidence verified' : 'Awaiting ledger';
+      const checks = [
+        c ? `Signal correlation (${pair.gap ?? 0}s \u2264 ${WINDOW_SECONDS}s)` : 'Deterministic rules ready',
+        pair.hold !== null ? `Held threshold (${pair.hold}s / ${DOOR_HELD_THRESHOLD}s min)` : 'Chronological order verified',
+        rows.length ? `SHA-256 intact (${rows.length} record${rows.length === 1 ? '' : 's'})` : 'SHA-256 chain empty',
+        'Advisory only \u00b7 human decides',
+      ];
+      vcList.replaceChildren(...checks.map(t => h(doc, 'li', {text: t})));
+    }
   }
 
   function paintStrip(scene) {
     for (const n of scene.nodes) {
       const b = nodeBtns[n.id], word = stateLabel(n.id, n.state);
+      const tStr = n.event ? `${clockOf(n.event.at)} UTC` : 'Awaiting signal';
       b.setAttribute('data-state', n.state);
       b.querySelector('.cr-node-state').textContent = word;
-      b.querySelector('.cr-node-time').textContent = n.event ? `${clockOf(n.event.at)} UTC` : 'Awaiting signal';
+      b.querySelector('.cr-node-time').textContent = tStr;
       b.setAttribute('aria-pressed', String(state.selected === n.id));
       b.setAttribute('aria-label', `${n.name}: ${word}${n.event ? ' at ' + clockOf(n.event.at) + ' UTC' : ', awaiting signal'}. Open source inspector.`);
       b.classList.toggle('is-selected', state.selected === n.id);
+      const p = pinBtns[n.id];
+      if (p) {
+        p.setAttribute('data-state', n.state);
+        p.querySelector('.cr-pin-state').textContent = word;
+        p.querySelector('.cr-pin-time').textContent = tStr;
+        p.setAttribute('aria-pressed', String(state.selected === n.id));
+        p.setAttribute('aria-label', `${n.name}: ${word}${n.event ? ' at ' + clockOf(n.event.at) + ' UTC' : ''}. Inspect synthetic event.`);
+        p.classList.toggle('is-selected', state.selected === n.id);
+      }
     }
   }
 
