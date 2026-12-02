@@ -289,9 +289,24 @@ $('export').onclick=async()=>{const blob=new Blob([JSON.stringify({schema:'ghost
 for(const v of ['all','high','medium']){const btn=$('filter-'+v);if(btn)btn.onclick=()=>{activeSeverity=v;render();};}
 
 async function init(){
- try{if(['localhost','127.0.0.1'].includes(location.hostname)){const s=await api('state');rows=s.ledger;local=true;$('mode').textContent='Local Python + SQLite · synthetic';}else{rows=JSON.parse(localStorage.getItem(key)||'[]');}
- if(!Array.isArray(rows)||!(await verify(rows)).valid)throw Error('Saved evidence is malformed or has failed integrity. Reset the lab or export for investigation.');
- render();if(rows.length)$('integrity-label').textContent='Verified';
+ try{
+  if(['localhost','127.0.0.1'].includes(location.hostname)){
+   try{
+    const s=await api('state');
+    rows=s.ledger;local=true;$('mode').textContent='Local Python + SQLite · synthetic';
+   }catch{
+    local=false;rows=JSON.parse(localStorage.getItem(key)||'[]');
+   }
+  }else{rows=JSON.parse(localStorage.getItem(key)||'[]');}
+  if(!Array.isArray(rows)||!(await verify(rows)).valid)throw Error('Saved evidence is malformed or has failed integrity. Reset the lab or export for investigation.');
+  const q=new URLSearchParams(location.search);
+  if(!local&&!rows.length&&!q.has('empty')&&q.get('present')!=='1'){
+   // Seed a realistic synthetic incident on first load so visitors never land on an empty screen.
+   const seeded=[parseAccessWebhook(ACCESS_DENIED_JSON),...parseRelayCsv(RELAY_NIGHT_CSV)];
+   for(const e of seeded)await append(rows,e);
+   last='legacy';
+  }
+  render();if(rows.length){$('integrity-label').textContent='Verified';status('Sample synthetic incident loaded (5 events, 1 correlated case, SHA-256 verified). Click any building source or Test the rules to explore.');}
  }catch(e){status(e.message,true);if(!Array.isArray(rows))rows=[];try{render();}catch{rows=[];render();}}
 }
 
