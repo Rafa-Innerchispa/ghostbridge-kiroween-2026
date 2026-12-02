@@ -1,0 +1,14 @@
+{
+  "name": "ghostbridge-kiroween-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GhostBridge local-first security bridge — zero-dependency browser lab + Python engine + local visual QA scripts.",
+  "scripts": {
+    "dev": "python3 -m http.server 8765 --directory docs",
+    "test:py": "python3 -m unittest discover -s tests -q",
+    "test:node": "node --test tests/*.test.mjs",
+    "test": "npm run test:py && npm run test:node",
+    "screenshots": "python3 tools/visual_qa.py --mode screenshots",
+    "visual-compare": "python3 tools/visual_qa.py --mode compare"
+  }
+}

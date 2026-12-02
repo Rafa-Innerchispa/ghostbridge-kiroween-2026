@@ -1,34 +1,102 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GhostBridge turns synthetic legacy building signals into explainable incidents and verifiable evidence. A local-first Kiroween lab."><title>GhostBridge · Signals become evidence</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1114%27/%3E%3Cpath d=%27M16 5l2.2 7.2L25 14l-6.8 2.2L16 23l-2.2-6.8L7 14l6.8-1.8z%27 fill=%27%235aa9b0%27/%3E%3C/svg%3E"><meta name="theme-color" content="#0d1114"><link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css"><link rel="preload" href="img/hero-backdrop-2880.webp" as="image" type="image/webp" media="(min-width:761px)"><link rel="preload" href="img/hero-backdrop-1080.webp" as="image" type="image/webp" media="(max-width:760px)"><link rel="stylesheet" href="control_room.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="depth.css"><link rel="stylesheet" href="editorial.css"><script type="module" src="app.js"></script><script type="module" src="motion.mjs"></script></head>
-<body><a class="skip-link" href="#control-room">Skip to Overview</a><header><a class="brand" href="./"><span class="logo" aria-hidden="true">G<span>✦</span></span>ghostbridge<span class="edition">KIROWEEN / 2026</span></a><nav aria-label="Primary"><a href="#control-room">Overview</a><a href="#cr-console">Incidents</a><a href="#architecture">Evidence</a><a href="#vision">Integrations</a><a href="#workspace">Test the Rules</a><a href="https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026">Source &#8599;</a></nav><span class="pill" id="mode">Browser lab · synthetic data</span></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GhostBridge turns synthetic legacy building signals into explainable incidents and verifiable evidence. A local-first Kiroween lab."><title>GhostBridge · Signals become evidence</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1114%27/%3E%3Cpath d=%27M16 5l2.2 7.2L25 14l-6.8 2.2L16 23l-2.2-6.8L7 14l6.8-1.8z%27 fill=%27%235aa9b0%27/%3E%3C/svg%3E"><meta name="theme-color" content="#091017"><link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css"><link rel="preload" href="img/hero-building-photo.webp" as="image" type="image/webp" media="(min-width:761px)"><link rel="preload" href="img/hero-building-photo-mobile.webp" as="image" type="image/webp" media="(max-width:760px)"><link rel="stylesheet" href="control_room.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="depth.css"><link rel="stylesheet" href="editorial.css"><script type="module" src="app.js"></script><script type="module" src="motion.mjs"></script></head>
+<body><a class="skip-link" href="#control-room">Skip to Overview</a><header><a class="brand" href="./"><span class="logo" aria-hidden="true">G<span>✦</span></span>ghostbridge<span class="edition">KIROWEEN / 2026</span></a><nav aria-label="Primary"><a href="#control-room" class="is-nav-active">Control Room</a><a href="#cr-console">Incidents</a><a href="#how">How it works</a><a href="#architecture">Architecture</a><a href="#workspace">Test the Rules</a><a href="#vision">Integrations</a><a href="https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026">Source &#8599;</a></nav><span class="pill" id="mode">Browser lab · synthetic data</span></header>
 <main><section class="cr" id="control-room" tabindex="-1" aria-labelledby="cr-title" data-mode="building" data-forge="false" data-has-case="false">
 <div class="cr-stage" id="cr-stage" data-idle="true">
-<div class="cr-scene-wrap"><div class="cr-depth" aria-hidden="true"><i class="cr-aurora"></i><i class="cr-warm"></i><i class="cr-spot"></i></div><div class="cr-scene" id="cr-scene"></div><div class="cr-floor" aria-hidden="true"></div>
-<div class="cr-hud"><span class="cr-clockbox"><span id="cr-clock">--:--:-- UTC</span><span id="cr-elapsed" class="cr-elapsed"></span></span><span class="cr-case-chip" id="cr-case-chip" hidden></span></div>
-<p class="cr-caption" id="cr-caption" role="status" aria-live="polite">Sample synthetic incident loaded. Select any building source below to inspect its SHA-256 record.</p></div>
-<div class="cr-copy"><p class="eyebrow">GHOSTBRIDGE &middot; DETERMINISTIC SECURITY BRIDGE</p><h1 id="cr-title">Legacy alarms in.<br>One explained incident.<span class="cr-h1-sub">Evidence you can verify independently.</span></h1><p class="cr-sub">Connects existing doors, card readers and sensors with plain-English rules and a tamper-evident SHA-256 chain&mdash;so a human operator decides.</p>
-<ol class="cr-pipeline" aria-label="How GhostBridge works in four steps"><li><b>01</b><span>Legacy devices</span></li><li class="cr-pipe-sep" aria-hidden="true">&rarr;</li><li><b>02</b><span>Explained incident</span></li><li class="cr-pipe-sep" aria-hidden="true">&rarr;</li><li><b>03</b><span>SHA-256 evidence</span></li><li class="cr-pipe-sep" aria-hidden="true">&rarr;</li><li><b>04</b><span>Human action</span></li></ol>
-<div class="cr-cta"><button id="cr-unfold" class="primary" type="button" title="Runs a synthetic incident through the deterministic rules and opens its linked evidence">Investigate a sample incident</button><button id="cr-forge" class="secondary" type="button" title="Adjust timing sliders (299s vs 301s) and watch the real rules decide">Test the rules</button><div class="cr-cta-links"><a class="cr-ghost text-link" href="#how">Explore how it works</a><button id="cr-showcase" class="cr-ghost text-link" type="button" title="Guided 1-minute interactive tour">Guided tour</button></div></div>
-<p class="fine">Local-first &middot; Synthetic browser lab &middot; Deterministic rules, no cloud AI</p></div><p class="cr-illus">Interactive diagram &middot; synthetic demo data</p><div class="cr-drawer" id="cr-forge-slot"></div>
+<div class="cr-scene-wrap">
+<div class="cr-depth" aria-hidden="true"><i class="cr-aurora"></i><i class="cr-warm"></i><i class="cr-spot"></i></div>
+<div class="cr-scene" id="cr-scene"></div>
+<div class="cr-photo-overlay" id="cr-photo-overlay">
+<svg class="cr-pin-links" id="cr-pin-links" viewBox="0 0 1000 562" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-door="closed" data-reader="idle" data-camera="idle" data-presence="quiet" data-case="off" data-link="none">
+<defs>
+<linearGradient id="gbConeGrad" x1="86%" y1="18%" x2="74%" y2="54%">
+<stop offset="0%" stop-color="#5ae4d6" stop-opacity="0.34"/>
+<stop offset="100%" stop-color="#5ae4d6" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<polygon class="cr-pin-cone" points="860,104 710,275 815,285" fill="url(#gbConeGrad)"/>
+<rect class="cr-door-glow" x="699" y="405" width="76" height="90" rx="3"/>
+<path class="cr-pin-path cr-pin-path-corridor" d="M 858 108 L 760 242 C 756 305, 742 355, 738 408"/>
+<path class="cr-pin-path cr-pin-path-case" d="M 776 446 C 824 446, 868 442, 916 428"/>
+<circle class="cr-pin-dot cr-pin-dot-camera" cx="858" cy="108" r="5"/>
+<circle class="cr-pin-dot cr-pin-dot-presence" cx="760" cy="242" r="5"/>
+<circle class="cr-pin-dot cr-pin-dot-door" cx="738" cy="438" r="5"/>
+<circle class="cr-pin-dot cr-pin-dot-reader" cx="916" cy="428" r="5"/>
+</svg>
+<div class="cr-pins" id="cr-pins" role="group" aria-label="Interactive architectural sensor pins. Select any pin to inspect its latest synthetic record."></div>
+<div class="cr-ev-pill" id="cr-ev-pill" role="status" aria-live="polite" data-state="ok">
+<span class="cr-ev-pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+<span class="cr-ev-pill-copy"><strong id="cr-ev-pill-title">Evidence verified</strong><small id="cr-ev-pill-sub">Synthetic browser ledger &middot; SHA-256 chain</small></span>
 </div>
-<div class="cr-strip" id="cr-strip" role="group" aria-label="Building sources. Select one to inspect its latest recorded event."></div>
-<div class="band band-light value" id="how" role="region" aria-labelledby="how-title"><div class="band-in">
-<div class="band-head"><p class="eyebrow">How it works</p><h2 id="how-title">Disconnected legacy alarms become one explained case with verifiable proof.</h2></div>
-<ol class="steps">
-<li><b class="step-n">01</b><h3>Legacy devices speak up</h3><p>Door contacts, card readers and sensors emit separate alarms in incompatible formats.</p></li>
-<li><b class="step-n">02</b><h3>One explained incident</h3><p>Readable deterministic rules link related events (denied access + door held &ge;120 s within 300 s) into a single case.</p></li>
-<li><b class="step-n">03</b><h3>Tamper-evident proof</h3><p>Every record is chained with SHA-256 so anyone can verify it offline with standard Python, without trusting GhostBridge.</p></li>
+</div>
+<div class="cr-floor" aria-hidden="true"></div>
+<div class="cr-hud"><span class="cr-clockbox"><span id="cr-clock">--:--:-- UTC</span><span id="cr-elapsed" class="cr-elapsed"></span></span><span class="cr-case-chip" id="cr-case-chip" hidden></span></div>
+<p class="cr-caption" id="cr-caption" role="status" aria-live="polite">Sample synthetic incident loaded. Select any building pin or signal row below to inspect its SHA-256 record.</p></div>
+<div class="cr-copy"><p class="eyebrow">GHOSTBRIDGE &nbsp;/&nbsp; DETERMINISTIC SECURITY BRIDGE</p><h1 id="cr-title">Turn disconnected signals<br>into one explained incident<span class="cr-h1-accent">with verifiable evidence.</span></h1><p class="cr-sub">GhostBridge correlates door relays, card readers, sensors and logs into a single, clear incident&mdash;with a verified SHA-256 timeline you can audit offline.</p>
+<div class="cr-cta"><button id="cr-unfold" class="primary" type="button" title="Runs a synthetic incident through the deterministic rules and opens its linked evidence"><span class="cr-play-ico" aria-hidden="true">&#9654;</span>Investigate a sample incident</button><button id="cr-forge" class="secondary" type="button" title="Adjust timing sliders (299s vs 301s) and watch the real rules decide">Test the rules</button><div class="cr-cta-links"><a class="cr-ghost text-link" href="#how">See how it works</a><button id="cr-showcase" class="cr-ghost text-link" type="button" title="Guided 1-minute interactive tour">Guided tour</button></div></div>
+<ol class="cr-pipeline cr-stage-cards" aria-label="How GhostBridge works in four stages">
+<li class="cr-scard"><span class="cr-scard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M12 13.4V20"/></svg></span><strong>Signals</strong><small>Doors, readers, sensors</small></li>
+<li class="cr-pipe-sep" aria-hidden="true">&rarr;</li>
+<li class="cr-scard"><span class="cr-scard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/></svg></span><strong>Correlated incident</strong><small>Unified &amp; explained</small></li>
+<li class="cr-pipe-sep" aria-hidden="true">&rarr;</li>
+<li class="cr-scard"><span class="cr-scard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><strong>Verified evidence</strong><small>Chained SHA-256 ledger</small></li>
+<li class="cr-pipe-sep" aria-hidden="true">&rarr;</li>
+<li class="cr-scard"><span class="cr-scard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><strong>Human action</strong><small>Advisory &middot; you decide</small></li>
 </ol>
-<p class="band-link"><a class="arrow-link" href="#architecture">Inspect the evidence architecture</a></p>
-</div></div>
-<div class="cr-console" id="cr-console">
-<div class="cr-main">
+<p class="fine">Local-first &middot; Synthetic browser lab &middot; Deterministic rules, no cloud AI</p></div><p class="cr-illus">Architectural illustration &middot; interactive pins bound to synthetic browser ledger</p><div class="cr-drawer" id="cr-forge-slot"></div>
+</div>
+<div class="cr-console-shell" id="cr-console">
+<div class="cr-app-bar">
+<div class="cr-app-brand"><span class="logo" aria-hidden="true">G<span>✦</span></span><strong>ghostbridge</strong></div>
+<div class="cr-app-crumb">Control Room <span aria-hidden="true">&rsaquo;</span> <strong id="cr-app-crumb">Active synthetic case</strong></div>
+<span class="cr-app-env">SYNTHETIC BROWSER LAB &middot; ZERO HARDWARE</span>
+</div>
+<div class="cr-console">
+<aside class="cr-sidebar" aria-label="Workspace navigation">
 <div class="cr-tabs" role="tablist" aria-label="Incident workspace views">
-<button type="button" role="tab" id="cr-tab-building" aria-controls="cr-panel-building" aria-selected="true" tabindex="0"><span>Incident</span><small>What happened</small></button>
-<button type="button" role="tab" id="cr-tab-timeline" aria-controls="cr-panel-timeline" aria-selected="false" tabindex="-1"><span>Timeline</span><small>When it happened</small></button>
-<button type="button" role="tab" id="cr-tab-evidence" aria-controls="cr-panel-evidence" aria-selected="false" tabindex="-1"><span>Evidence</span><small>SHA-256 proof</small></button>
-<button type="button" role="tab" id="cr-tab-response" aria-controls="cr-panel-response" aria-selected="false" tabindex="-1"><span>Response</span><small>Before &amp; after</small></button></div>
-<div class="cr-panel" role="tabpanel" id="cr-panel-building" aria-labelledby="cr-tab-building" tabindex="0"><p class="cr-lede" id="cr-b-summary"></p><div class="cr-inspector" id="cr-b-node" aria-live="polite"></div></div>
+<button type="button" role="tab" id="cr-tab-building" aria-controls="cr-panel-building" aria-selected="true" tabindex="0"><span>Incidents</span><small>Active case &amp; sources</small></button>
+<button type="button" role="tab" id="cr-tab-timeline" aria-controls="cr-panel-timeline" aria-selected="false" tabindex="-1"><span>Timeline</span><small>Time Machine replay</small></button>
+<button type="button" role="tab" id="cr-tab-evidence" aria-controls="cr-panel-evidence" aria-selected="false" tabindex="-1"><span>Evidence</span><small>SHA-256 &amp; Trust Lab</small></button>
+<button type="button" role="tab" id="cr-tab-response" aria-controls="cr-panel-response" aria-selected="false" tabindex="-1"><span>Response</span><small>Advisory &amp; before/after</small></button>
+</div>
+<div class="cr-sidebar-links" aria-label="Quick section links">
+<a href="#workspace">Rule Tester</a>
+<a href="#architecture">Architecture</a>
+<a href="#vision">Private HA Path</a>
+</div>
+</aside>
+<div class="cr-main">
+<div class="cr-case-hero" id="cr-case-hero">
+<div class="cr-case-schematic" aria-hidden="true">
+<span class="cr-schem-tag">SYNTHETIC DIAGRAM &middot; NO CCTV</span>
+<svg viewBox="0 0 220 110" width="220" height="110" fill="none">
+<rect x="12" y="14" width="196" height="82" rx="6" stroke="#2d4c56" stroke-width="1.2" fill="#09131a"/>
+<rect x="86" y="34" width="48" height="62" rx="2" stroke="#5ae4d6" stroke-width="1.5" fill="#10252d"/>
+<line x1="110" y1="34" x2="110" y2="96" stroke="#3c6f77" stroke-width="1"/>
+<circle cx="156" cy="64" r="6" fill="#f0a93a" fill-opacity="0.28" stroke="#f0a93a" stroke-width="1.6"/>
+<circle cx="110" cy="64" r="5" fill="#5ae4d6" fill-opacity="0.3" stroke="#5ae4d6" stroke-width="1.6"/>
+<path d="M115 64 C130 50, 142 50, 150 62" stroke="#5ae4d6" stroke-width="1.6" stroke-dasharray="3 3"/>
+<text x="20" y="30" fill="#89a8b2" font-size="9" font-family="monospace">NORTH ENTRANCE</text>
+<text x="140" y="88" fill="#f0c47a" font-size="8.5" font-family="monospace">READER</text>
+</svg>
+</div>
+<div class="cr-case-meta">
+<div class="cr-case-badges">
+<span class="cr-sum-chip" id="cr-summary-chip" data-kind="case">HIGH PRIORITY CASE</span>
+<span class="cr-sum-verify" id="cr-summary-verify" data-valid="true">&#10003; Evidence verified (synthetic)</span>
+</div>
+<h2 class="cr-sum-title" id="cr-summary-title">Access denied followed by entrance held open</h2>
+<p class="cr-sum-meta" id="cr-summary-meta">North entrance &middot; synthetic browser ledger &middot; advisory only</p>
+</div>
+</div>
+<div class="cr-panel" role="tabpanel" id="cr-panel-building" aria-labelledby="cr-tab-building" tabindex="0">
+<p class="cr-lede" id="cr-b-summary"></p>
+<div class="cr-signals-wrap">
+<div class="cr-signals-head"><h3>Signals <span id="cr-signals-count">4</span></h3><small>Select any source to inspect its normalized event and SHA-256 hash</small></div>
+<div class="cr-strip" id="cr-strip" role="group" aria-label="Building sources. Select one to inspect its latest recorded event."></div>
+</div>
+<div class="cr-inspector" id="cr-b-node" aria-live="polite"></div>
+</div>
 <div class="cr-panel" role="tabpanel" id="cr-panel-timeline" aria-labelledby="cr-tab-timeline" tabindex="0" hidden><p class="fine">Drag the slider or pick a marker to see the building at that moment. Positions are to scale and come only from recorded events.</p>
 <div class="cr-tl"><div class="cr-tl-line"></div><div class="cr-tl-track" id="cr-tl-track"></div></div><div class="cr-tl-edges"><span id="cr-tl-edge-a"></span><span id="cr-tl-edge-b"></span></div>
 <div class="cr-scrub-row"><label for="cr-scrub">Time</label><input type="range" id="cr-scrub" min="0" max="0" step="1" value="0" disabled><output id="cr-scrub-out" for="cr-scrub"></output><button type="button" id="cr-live" disabled>Back to latest</button></div>
@@ -44,7 +112,19 @@
 <div class="cr-sec-head"><p class="eyebrow">Response</p><h3 class="cr-h3">Case board</h3><p class="cr-sec-lead">The questions a reviewer asks about a case, answered from recorded events.</p></div><dl class="cr-board" id="cr-board"></dl>
 <p class="cr-advisory">Advisory only. GhostBridge does not control doors, cameras or people. These are suggestions for a human operator to review.</p></div>
 </div>
-<aside class="cr-side" aria-label="Rules and Signal Forge">
+<aside class="cr-side" aria-label="Verification, Rules and Boundary Challenges">
+<section class="cr-verify-card" id="cr-verify-card" aria-label="Evidence verification status">
+<div class="cr-vc-head"><span class="cr-vc-shield" aria-hidden="true">&#10003;</span><h3>Verification</h3></div>
+<div class="cr-vc-box" id="cr-vc-box" data-valid="true">
+<strong id="cr-vc-status">Evidence verified</strong>
+<ul class="cr-vc-list" id="cr-vc-list">
+<li>Signal correlation evaluated</li>
+<li>Timeline order verified</li>
+<li>SHA-256 chain intact</li>
+<li>Advisory only &middot; human decision</li>
+</ul>
+</div>
+</section>
 <section class="cr-rules" id="cr-rules" data-mode="recorded" aria-label="Rule check"><div class="cr-rules-head"><h3>Rule check</h3><span id="cr-rules-mode">RECORDED</span></div>
 <div class="cr-gauge"><div class="cr-gauge-top"><span>Time after Access denied</span><strong id="cr-g-delay-v">&ndash;</strong></div><div class="cr-bar" id="cr-g-delay" data-pass="none"><i class="cr-fill"></i><b class="cr-limit"></b></div><small id="cr-g-delay-s"></small></div>
 <div class="cr-gauge"><div class="cr-gauge-top"><span>Held open</span><strong id="cr-g-hold-v">&ndash;</strong></div><div class="cr-bar" id="cr-g-hold" data-pass="none"><i class="cr-fill"></i><b class="cr-limit"></b></div><small id="cr-g-hold-s"></small></div>
@@ -55,7 +135,17 @@
 <div class="cr-byo" id="cr-byo"></div>
 </aside>
 </div>
+</div>
 <div id="cr-recon-slot"></div>
+<div class="band band-light value" id="how" role="region" aria-labelledby="how-title"><div class="band-in">
+<div class="band-head"><p class="eyebrow">How it works</p><h2 id="how-title">Disconnected legacy alarms become one explained case with verifiable proof.</h2></div>
+<ol class="steps">
+<li><b class="step-n">01</b><h3>Legacy devices speak up</h3><p>Door contacts, card readers and sensors emit separate alarms in incompatible formats.</p></li>
+<li><b class="step-n">02</b><h3>One explained incident</h3><p>Readable deterministic rules link related events (denied access + door held &ge;120 s within 300 s) into a single case.</p></li>
+<li><b class="step-n">03</b><h3>Tamper-evident proof</h3><p>Every record is chained with SHA-256 so anyone can verify it offline with standard Python, without trusting GhostBridge.</p></li>
+</ol>
+<p class="band-link"><a class="arrow-link" href="#architecture">Inspect the evidence architecture</a></p>
+</div></div>
 </section>
 <section class="band band-light arch" id="architecture" aria-labelledby="arch-title"><div class="band-in">
 <div class="band-head"><p class="eyebrow">Architecture</p><h2 id="arch-title">Every signal takes the same short path.</h2><p class="band-lead">Plain files go in, a sealed ledger sits in the middle, and an explained incident comes out. This page runs the same steps in your browser on synthetic data.</p></div>
