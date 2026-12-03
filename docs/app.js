@@ -8,12 +8,13 @@ import {FORGE_DEFAULTS,makeForgeEvents,evaluateForge} from './signal_forge.mjs';
 import {mountReconstruction,mountReconstructionError} from './reconstruction-view.mjs';
 import {mountControlRoom} from './control_room_view.mjs';
 import {mountShowcase} from './showcase_view.mjs';
+import {mountOperatorMode} from './operator_mode.mjs';
 import {validCases} from './control_room.mjs';
 const scrollBehavior=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const $=id=>document.getElementById(id),key='ghostbridge-ledger-v1';
 let rows=[],busy=false,last=null,local=false,caseRenderToken=0,lastForge=null;
 // Control Room (UI only): latest derived cases, and the mounted view. Never persisted or exported.
-let cr=null,lastCases=[];
+let cr=null,op=null,lastCases=[];
 
 // Interactive reconstruction: UI-only, read-only projection. Never stored or exported.
 let recon=null,reconToken=0;
@@ -87,7 +88,7 @@ async function renderCases(){
   }catch(e){error=e.message||String(e);}
   // A previous async render must not overwrite a more recent Reset/replay.
   if(token!==caseRenderToken)return;
-  lastCases=error?[]:cases;if(cr)cr.refresh();
+  lastCases=error?[]:cases;if(cr)cr.refresh();if(op)op.refresh();
   const count=$('cases-count');if(count)count.textContent=cases.length;
   // A reconstruction must never outlive the evidence it was built from.
   if(recon&&(error||!cases.some(c=>c.id===recon.caseId))){
@@ -144,7 +145,7 @@ function render(){
  $('timeline').replaceChildren(...rows.map(r=>{const e=r.payload.event,n=document.createElement('tr');for(const v of [e.at.slice(11,19),devices[e.device]?.name??e.device,e.type,r.hash.slice(0,16)+'…'])n.append(text('td',v));return n;}));
  $('replay').disabled=busy||!last;
  renderCases();
- if(cr)cr.refresh();
+ if(cr)cr.refresh();if(op)op.refresh();
 }
 
 async function run(name,replay=false){if(busy)return;closeReconstruction();busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);let added=0;
@@ -194,7 +195,7 @@ async function runLegacyBridgeDemo(){
     if(local){try{rows=(await api('state')).ledger;}catch{}}
     status('Legacy Bridge Demo error: '+e.message,true);
     render();
-  }finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);if(cr)cr.refresh();}
+  }finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);if(cr)cr.refresh();if(op)op.refresh();}
 }
 
 
@@ -356,6 +357,7 @@ function startControlRoom(){
   if(slot&&host)slot.append(host); // keep the reconstruction beside the scene it explains
   cr=mountControlRoom({doc:document,bridge,reducedMotion:reduced});
   if(!cr)return;
+  op=mountOperatorMode({doc:document,bridge,cr,reducedMotion:reduced});
   const sc=mountShowcase({doc:document,bridge,cr,reducedMotion:reduced});
   const q=new URLSearchParams(location.search);
   if(sc&&q.get('present')==='1')sc.open({autoplay:q.get('autoplay')==='1'});
