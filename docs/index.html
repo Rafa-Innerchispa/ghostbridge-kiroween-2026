@@ -1,7 +1,151 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GhostBridge turns synthetic legacy building signals into explainable incidents and verifiable evidence. A local-first Kiroween lab."><title>GhostBridge · Signals become evidence</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1114%27/%3E%3Cpath d=%27M16 5l2.2 7.2L25 14l-6.8 2.2L16 23l-2.2-6.8L7 14l6.8-1.8z%27 fill=%27%235aa9b0%27/%3E%3C/svg%3E"><meta name="theme-color" content="#091017"><link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css"><link rel="preload" href="img/hero-building-photo.webp" as="image" type="image/webp" media="(min-width:761px)"><link rel="preload" href="img/hero-building-photo-mobile.webp" as="image" type="image/webp" media="(max-width:760px)"><link rel="stylesheet" href="control_room.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="depth.css"><link rel="stylesheet" href="editorial.css"><script type="module" src="app.js"></script><script type="module" src="motion.mjs"></script></head>
-<body><a class="skip-link" href="#control-room">Skip to Overview</a><header><a class="brand" href="./"><span class="logo" aria-hidden="true">G<span>✦</span></span>ghostbridge<span class="edition">KIROWEEN / 2026</span></a><nav aria-label="Primary"><a href="#control-room" class="is-nav-active">Control Room</a><a href="#cr-console">Incidents</a><a href="#how">How it works</a><a href="#architecture">Architecture</a><a href="#workspace">Test the Rules</a><a href="#vision">Integrations</a><a href="https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026">Source &#8599;</a></nav><span class="pill" id="mode">Browser lab · synthetic data</span></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GhostBridge turns synthetic legacy building signals into explainable incidents and verifiable evidence. A local-first Kiroween lab."><title>GhostBridge · Signals become evidence</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1114%27/%3E%3Cpath d=%27M16 5l2.2 7.2L25 14l-6.8 2.2L16 23l-2.2-6.8L7 14l6.8-1.8z%27 fill=%27%235aa9b0%27/%3E%3C/svg%3E"><meta name="theme-color" content="#091017"><link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css"><link rel="preload" href="img/hero-building-photo.webp" as="image" type="image/webp" media="(min-width:761px)"><link rel="preload" href="img/hero-building-photo-mobile.webp" as="image" type="image/webp" media="(max-width:760px)"><link rel="stylesheet" href="control_room.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="depth.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="operator.css"><script type="module" src="app.js"></script><script type="module" src="motion.mjs"></script></head>
+<body><a class="skip-link" href="#control-room">Skip to Overview</a><header><a class="brand" href="./"><span class="logo" aria-hidden="true">G<span>✦</span></span>ghostbridge<span class="edition">KIROWEEN / 2026</span></a><nav class="inv-nav" aria-label="Primary"><a href="#control-room" class="is-nav-active">Control Room</a><a href="#cr-console">Incidents</a><a href="#how">How it works</a><a href="#architecture">Architecture</a><a href="#workspace">Test the Rules</a><a href="#vision">Integrations</a><a href="https://github.com/Rafa-Innerchispa/ghostbridge-kiroween-2026">Source &#8599;</a></nav><div class="op-header-nav" role="navigation" aria-label="Operator navigation"><button type="button" id="op-nav-home" class="is-active" aria-current="page">Home</button><button type="button" id="op-nav-incidents" aria-current="false">Incidents</button><button type="button" id="op-nav-evidence" aria-current="false">Evidence</button><button type="button" id="op-nav-help" aria-current="false">Help</button></div><div class="op-tier-switch" role="group" aria-label="Interface mode"><button type="button" id="op-tier-operator" aria-pressed="true">Operator Mode</button><button type="button" id="op-tier-investigation" aria-pressed="false">Investigation Mode</button></div><span class="pill" id="mode">Browser lab · synthetic data</span></header>
 <main><section class="cr" id="control-room" tabindex="-1" aria-labelledby="cr-title" data-mode="building" data-forge="false" data-has-case="false">
+<div class="op-shell" id="op-shell" data-op-view="home">
+<div class="op-status-bar" id="op-status-bar" data-kind="attention" role="status" aria-live="polite">
+<div class="op-status-left">
+<span class="op-status-dot" aria-hidden="true"></span>
+<strong class="op-status-label" id="op-status-label">Attention needed</strong>
+<span class="op-status-count" id="op-status-count">1 incident needs attention</span>
+<span class="op-status-place" id="op-status-place">North entrance &middot; Archive reader</span>
+</div>
+<span class="op-synth-note">Synthetic demo &middot; No real building connected</span>
+</div>
+<section class="op-wt" id="op-wt" aria-label="60-second guided investigation" hidden>
+<div class="op-wt-top">
+<span class="op-wt-badge" id="op-wt-badge">Step 1 of 6</span>
+<div class="op-wt-steps" id="op-wt-steps" role="group" aria-label="Investigation steps"></div>
+</div>
+<h3 id="op-wt-title">A badge is rejected at the archive reader</h3>
+<p id="op-wt-detail">Synthetic events run through the real deterministic engine.</p>
+<div class="op-wt-controls">
+<button type="button" id="op-wt-next" class="op-wt-primary">Next step</button>
+<button type="button" id="op-wt-pause">Pause</button>
+<button type="button" id="op-wt-close">Close tour</button>
+</div>
+</section>
+<div class="op-hero-layout" id="op-panel-home">
+<div class="op-main-card">
+<div>
+<p class="op-q-kicker">1. What happened?</p>
+<h2 class="op-headline" id="op-headline">Access denied. The door stayed open. These events may be related.</h2>
+<p class="op-summary" id="op-summary">A badge was rejected at the archive reader, and 4 min 30 s later the North entrance stayed open for 2 min 10 s.</p>
+<span class="op-location-time" id="op-location-time">North entrance &middot; 22:00:30&ndash;22:10:00 UTC</span>
+</div>
+<div class="op-actions-block">
+<p class="op-q-kicker">2. What should I do?</p>
+<div class="op-cta-row">
+<button type="button" id="op-review-btn" class="op-btn-primary">Review incident</button>
+<button type="button" id="op-tour-btn" class="op-btn-secondary">&#9654; Try a 60-second investigation</button>
+</div>
+</div>
+<div>
+<p class="op-q-kicker">3. How do I know it is true?</p>
+<div class="op-trust-card" id="op-trust-card" data-valid="true">
+<div class="op-trust-left">
+<span class="op-trust-ico" aria-hidden="true">&#10003;</span>
+<div>
+<strong class="op-trust-badge" id="op-trust-badge">Evidence verified</strong>
+<span class="op-trust-sub" id="op-trust-sub">5 recorded events checked &mdash; nothing was altered after sealing.</span>
+</div>
+</div>
+<button type="button" id="op-proof-btn" class="op-btn-proof">View proof</button>
+</div>
+</div>
+</div>
+<aside class="op-building-card" aria-label="Building area overview (synthetic demo)">
+<div class="op-building-top">
+<span class="op-building-tag">North entrance &middot; Synthetic building view</span>
+<span class="op-building-tag">Advisory only</span>
+</div>
+<div class="op-building-pins">
+<div class="op-bpin" data-hot="true"><span class="op-bpin-dot" aria-hidden="true"></span><div><strong>Access reader</strong><small>Badge rejected &middot; 22:00:30 UTC</small></div></div>
+<div class="op-bpin" data-hot="true"><span class="op-bpin-dot" aria-hidden="true"></span><div><strong>North entrance door</strong><small>Stayed open 130 s &middot; 22:05:00 UTC</small></div></div>
+<div class="op-bpin"><span class="op-bpin-dot" aria-hidden="true"></span><div><strong>Corridor sensor</strong><small>Quiet &middot; no motion alert</small></div></div>
+<div class="op-bpin"><span class="op-bpin-dot" aria-hidden="true"></span><div><strong>Loading bay camera</strong><small>Status normal &middot; no imagery</small></div></div>
+</div>
+</aside>
+</div>
+<section class="op-subpanel" id="op-panel-incidents" aria-label="Incident review" hidden>
+<div class="op-subpanel-head">
+<div>
+<p class="op-q-kicker">Incident review &middot; Plain summary</p>
+<h2 id="op-inc-headline">Access denied. The door stayed open. These events may be related.</h2>
+<p id="op-inc-summary">A badge was rejected at the archive reader, and 4 min 30 s later the North entrance stayed open for 2 min 10 s.</p>
+</div>
+<span class="op-location-time" id="op-inc-meta">North entrance</span>
+</div>
+<div class="op-two-col">
+<div class="op-box">
+<h3>What happened in order</h3>
+<ol class="op-seq-list" id="op-inc-sequence"></ol>
+<h3 style="margin-top:20px">Why this deserves attention</h3>
+<p id="op-inc-risk" class="op-summary" style="font-size:14.5px;margin:0"></p>
+</div>
+<div class="op-box">
+<h3>Recommended steps for the operator</h3>
+<ul class="op-checklist">
+<li><label><input type="checkbox"><span>Check the North entrance in person or confirm with on-site security patrol.</span></label></li>
+<li><label><input type="checkbox"><span>Review who presented a badge at 22:00:30 UTC in your building access log.</span></label></li>
+<li><label><input type="checkbox"><span>Download the verified incident packet below if you need to attach it to a shift report.</span></label></li>
+</ul>
+<p class="op-advisory-note">Advisory only. GhostBridge never locks doors, operates hardware, or contacts external dispatch. Every decision stays with your team.</p>
+<div class="op-action-bar">
+<button type="button" id="op-inc-proof-btn" class="op-btn-primary">View proof</button>
+<button type="button" id="op-inc-export-btn">Download incident packet (JSON)</button>
+<button type="button" id="op-inc-advanced-btn">Open Investigation Mode</button>
+</div>
+</div>
+</div>
+</section>
+<section class="op-subpanel" id="op-panel-evidence" aria-label="Evidence and verification" hidden>
+<div class="op-subpanel-head">
+<div>
+<p class="op-q-kicker">Evidence &amp; integrity proof</p>
+<h2>Verify what actually happened</h2>
+<p>Every recorded synthetic signal is sealed in order. You can re-run the integrity check at any time or download the file to verify offline.</p>
+</div>
+</div>
+<div class="op-ev-banner" id="op-ev-banner" data-valid="true">
+<div>
+<strong id="op-ev-title">Evidence verified</strong>
+<small id="op-ev-sub">5 recorded events checked &mdash; nothing was altered after sealing.</small>
+</div>
+<div class="op-action-bar" style="margin:0">
+<button type="button" id="op-ev-check-btn" class="op-btn-primary">Verify integrity now</button>
+<button type="button" id="op-ev-export-btn">Download proof (JSON)</button>
+<button type="button" id="op-ev-tamper-btn">Test tamper detection (Investigation Mode)</button>
+</div>
+</div>
+<p class="op-advisory-note" id="op-ev-check-note" role="status" aria-live="polite">Synthetic browser demo: verification checks every sealed event locally in your browser.</p>
+<div class="table-wrap">
+<table class="op-ev-table">
+<thead><tr><th>Time (UTC)</th><th>Place</th><th>What happened</th></tr></thead>
+<tbody id="op-ev-table-body"></tbody>
+</table>
+</div>
+<details class="op-ev-details">
+<summary>Technical details: SHA-256 chain hashes &amp; offline verifier</summary>
+<p class="op-advisory-note" style="margin-top:12px">Auditors can verify any downloaded export offline using Python standard library only (zero GhostBridge code): <code>python3 docs/verify/verify_evidence.py ghostbridge-evidence.json</code></p>
+<ul class="op-hash-list" id="op-ev-hashes"></ul>
+</details>
+</section>
+<section class="op-subpanel" id="op-panel-help" aria-label="Operator help" hidden>
+<div class="op-subpanel-head">
+<div>
+<p class="op-q-kicker">Help for building operators</p>
+<h2>Plain answers — no technical manual required</h2>
+</div>
+</div>
+<div class="op-help-grid">
+<div class="op-help-card"><h3>What does GhostBridge do?</h3><p>Older buildings have separate door sensors, badge readers, and cameras that do not talk to each other. GhostBridge connects related alarms into one plain-language incident so your team immediately knows what to check.</p></div>
+<div class="op-help-card"><h3>Is this connected to a real building?</h3><p>No. This public browser app uses clearly labeled synthetic data so anyone can test it safely. Our real Home Assistant prototype runs strictly on an isolated private LAN with owner approval gates and zero credentials in this repository.</p></div>
+<div class="op-help-card"><h3>What does &ldquo;Evidence verified&rdquo; mean?</h3><p>Each event is sealed to the event before it. If anyone later edits a timestamp or deletes a row, verification immediately reports &ldquo;Verification failed&rdquo; so supervisors know the record was changed.</p></div>
+<div class="op-help-card"><h3>When should I use Investigation Mode?</h3><p>Switch to Investigation Mode when you want to test timing limits (299 s vs 301 s), replay the Incident Time Machine, test tamper detection on a disposable copy, or upload your own CSV log.</p><div class="op-action-bar"><button type="button" id="op-help-advanced-btn" class="op-btn-primary">Switch to Investigation Mode</button></div></div>
+</div>
+</section>
+</div>
 <div class="cr-stage" id="cr-stage" data-idle="true">
 <div class="cr-scene-wrap">
 <div class="cr-depth" aria-hidden="true"><i class="cr-aurora"></i><i class="cr-warm"></i><i class="cr-spot"></i></div>

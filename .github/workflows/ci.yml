@@ -38,6 +38,7 @@ jobs:
       - run: node --check docs/byo_view.mjs
       - run: node --check docs/receipt_view.mjs
       - run: node --check docs/motion.mjs
+      - run: node --check docs/operator_mode.mjs
       - run: node --test tests/browser.test.mjs
       - run: node --test tests/filter.test.mjs
       - run: node --test tests/correlator.test.mjs
@@ -63,5 +64,6 @@ jobs:
       - run: node --test tests/receipt_view.test.mjs
       - run: node --test tests/motion.test.mjs
       - run: node --test tests/editorial_reference_acceptance.test.mjs
+      - run: node --test tests/operator_mode.test.mjs
       - run: node --check live_lab/lab.js
       - run: node --test tests/live_lab.test.mjs
