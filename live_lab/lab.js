@@ -64,6 +64,39 @@
     return make(doc, 'span', 'badge-source ' + (BADGE_CLASS[name] || 'badge-stale'), name);
   }
 
+  // Classify each sensor as fresh LIVE reading, STALE/old data, or DISCONNECTED/unavailable.
+  function freshnessSummary(sensors, ctx) {
+    var list = Array.isArray(sensors) ? sensors : [];
+    var live = 0, stale = 0, disconnected = 0, latestMs = null, latestIso = null;
+    list.forEach(function (s) {
+      var p = provenance(ctx, s);
+      var raw = String(s && s.live_state != null ? s.live_state : '').toLowerCase();
+      if (p === 'OFFLINE' || raw === 'unavailable' || raw === 'unknown' || raw === '') {
+        disconnected += 1;
+      } else if (p === 'LIVE' || p === 'SYNTHETIC') {
+        live += 1;
+      } else {
+        stale += 1;
+      }
+      if (s && s.last_changed) {
+        var ms = Date.parse(s.last_changed);
+        if (!Number.isNaN(ms) && (latestMs === null || ms > latestMs)) {
+          latestMs = ms;
+          latestIso = s.last_changed;
+        }
+      }
+    });
+    var kind = !list.length ? 'offline' : (disconnected > 0 ? 'warn' : (stale > 0 ? 'stale' : 'live'));
+    var headline = !list.length
+      ? 'No live devices reporting yet'
+      : (ctx.mode === 'synthetic'
+        ? 'Synthetic demo: ' + live + ' of ' + list.length + ' simulated zones active'
+        : (disconnected === 0 && stale === 0
+          ? live + ' of ' + list.length + ' devices reporting live'
+          : live + ' live · ' + stale + ' stale · ' + disconnected + ' disconnected'));
+    return { total: list.length, live: live, stale: stale, disconnected: disconnected, latestIso: latestIso, kind: kind, headline: headline };
+  }
+
   function sensorCard(doc, s, ctx) {
     var prov = provenance(ctx, s);
     var label = stateLabel(s.kind, s.live_state);
@@ -167,6 +200,7 @@
 
   var api_ = {
     STALE_AFTER_MS: STALE_AFTER_MS, provenance: provenance, recordedProvenance: recordedProvenance,
+    freshnessSummary: freshnessSummary,
     stateLabel: stateLabel, stateClass: stateClass, shortHash: shortHash, authHeaders: authHeaders, api: api,
     sensorCard: sensorCard, incidentRow: incidentRow, eventRow: eventRow, actionRow: actionRow, badge: badge, clear: clear, make: make, DEMO: DEMO
   };
