@@ -572,6 +572,14 @@
     .token-box input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
     .approval-note { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
     .approval-steps { margin: 10px 0 0 18px; padding: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.7; }
+    .lab-operator-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; margin-bottom: 20px; border-radius: 12px; background: linear-gradient(155deg, rgba(13, 24, 34, 0.94), rgba(9, 15, 22, 0.96)); border: 1px solid rgba(0, 229, 255, 0.24); }
+    .lab-operator-hero[data-kind="warn"] { border-color: rgba(255, 179, 0, 0.45); }
+    .lab-operator-hero[data-kind="offline"] { border-color: rgba(255, 82, 82, 0.4); }
+    .lab-op-kicker { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+    .lab-op-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .lab-op-sub { font-size: 0.84rem; color: var(--text-muted); max-width: 68ch; }
+    .lab-op-pills { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .lab-op-stat { padding: 8px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-main); }
     @media (max-width: 720px) { .token-box input { width: 120px; } }
   </style>
 </head>
@@ -586,8 +594,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>GhostBridge Live Lab <span class="pill">PRIVATE CONSOLE</span></h1>
-          <p>Home Assistant telemetry · read-only private console</p>
+          <h1>Laboratorio InnerChispa <span class="pill">PRIVATE CONSOLE</span></h1>
+          <p>GhostBridge Home Assistant telemetry · read-only operator frontpage</p>
         </div>
       </div>
       <div class="header-meta">
@@ -611,6 +619,21 @@
       </div>
     </header>
     <div id="mode-banner" class="mode-banner" role="status" aria-live="polite"></div>
+
+    <!-- Operator Frontpage Summary (Devices Reporting, Fresh vs Stale vs Disconnected) -->
+    <section id="lab-operator-hero" class="lab-operator-hero" data-kind="offline" aria-label="Laboratorio InnerChispa operator overview">
+      <div>
+        <div class="lab-op-kicker">Laboratorio InnerChispa · Private Local Telemetry (Separate from Public Synthetic Lab)</div>
+        <div id="lab-op-headline" class="lab-op-title">Waiting for private operator token</div>
+        <div id="lab-op-sub" class="lab-op-sub">Distinguishes live fresh readings from stale cached data or disconnected devices. Read-only by default; physical devices are never altered automatically.</div>
+      </div>
+      <div class="lab-op-pills">
+        <span id="lab-op-live" class="lab-op-stat">LIVE: &mdash;</span>
+        <span id="lab-op-stale" class="lab-op-stat">STALE: &mdash;</span>
+        <span id="lab-op-disc" class="lab-op-stat">DISCONNECTED: &mdash;</span>
+        <span id="lab-op-latest" class="lab-op-stat">LAST UPDATE: &mdash;</span>
+      </div>
+    </section>
 
     <!-- Metrics Row -->
     <div class="metrics-grid">
@@ -925,6 +948,14 @@
           setBadge('badge-ha-link', state.mode === 'synthetic' ? 'SYNTHETIC' : (state.haConnected ? overall : (state.fetchOk ? 'STALE' : 'OFFLINE')));
         }
         var grid = $('sensors-grid'); L.clear(grid);
+        var fsum = L.freshnessSummary(sensors || [], state);
+        var opHero = $('lab-operator-hero');
+        if (opHero) opHero.setAttribute('data-kind', fsum.kind);
+        if ($('lab-op-headline')) $('lab-op-headline').textContent = fsum.headline;
+        if ($('lab-op-live')) $('lab-op-live').textContent = (state.mode === 'synthetic' ? 'SYNTHETIC: ' : 'LIVE: ') + fsum.live + '/' + fsum.total;
+        if ($('lab-op-stale')) $('lab-op-stale').textContent = 'STALE: ' + fsum.stale;
+        if ($('lab-op-disc')) $('lab-op-disc').textContent = 'DISCONNECTED: ' + fsum.disconnected;
+        if ($('lab-op-latest')) $('lab-op-latest').textContent = 'LAST UPDATE: ' + (fsum.latestIso ? state.formatTime(fsum.latestIso) : '\u2014');
         if (sensors) {
           setCount('val-sensor-count', sensors.length, 'ZONES');
           $('tabcount-sensors').textContent = sensors.length;

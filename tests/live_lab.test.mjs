@@ -159,3 +159,19 @@ test('page source: tabs, dialog, Escape and the synthetic action guard', () => {
   const post = html.indexOf("fetch('/api/ghostbridge/actions/light/requests'");
   assert.ok(guard > 0 && post > 0 && guard < post, 'the synthetic guard runs before any request is sent');
 });
+
+test('freshnessSummary distinguishes live, stale, and disconnected sensors for Laboratorio InnerChispa frontpage', () => {
+  const mix = [
+    { id: 'z1', kind: 'contact', live_state: 'off', last_changed: '2026-12-04T04:20:00Z', source: 'LIVE' },
+    { id: 'z2', kind: 'motion', live_state: 'on', last_changed: '2026-12-04T04:25:00Z', source: 'RECORDED' },
+    { id: 'z3', kind: 'contact', live_state: 'unavailable', last_changed: '2026-12-03T10:00:00Z', source: 'LIVE' },
+  ];
+  const res = L.freshnessSummary(mix, fresh);
+  assert.equal(res.total, 3);
+  assert.equal(res.live, 1);
+  assert.equal(res.stale, 1);
+  assert.equal(res.disconnected, 1);
+  assert.equal(res.latestIso, '2026-12-04T04:25:00Z');
+  assert.equal(res.kind, 'warn');
+  assert.match(html, /Laboratorio InnerChispa/);
+});
